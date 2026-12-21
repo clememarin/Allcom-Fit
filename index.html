@@ -366,6 +366,13 @@ details.alt summary{font-weight:700;cursor:pointer;min-height:32px}
 .nav .nb[hidden]{display:none}
 .nav button{font-size:11.5px}
 .spin.sm{width:26px;height:26px;border-width:4px;margin:6px auto}
+.lvvs{align-items:start}.lvp{display:grid;justify-items:center;gap:3px;text-align:center;min-width:0}.lvp b{font-size:17px;overflow-wrap:anywhere}.lvp small{color:var(--mut);font-weight:700}.lvp.wait{opacity:.85;padding-top:8px}.lvp.wait .spin{margin:0 0 6px}
+.tagp.ok{background:var(--ok);color:#fff}
+.steps{margin:0 0 12px;padding-left:22px;display:grid;gap:4px;font-size:15px}
+.emo{display:flex;gap:4px}.emo button{width:44px;height:44px;border-radius:12px;background:#ffffff1f;font-size:22px;transition:transform .15s}.emo button.sent{transform:scale(1.3)}
+.ckopp{display:flex;align-items:center;gap:6px;font-size:15px}
+.lvres{padding:14px}.lvres h2{font-size:30px}.lvres h2.w{color:#14d27a}.lvres h2.l{color:#ff5470}
+.lvres .sc2{margin:8px 0}
 .fr-neon{box-shadow:0 0 0 3px #39ffb6,0 0 14px #39ffb6}
 .fr-amigos{box-shadow:0 0 0 3px #ffb21e,0 0 0 6px #2b39f0}
 .fr-retador{box-shadow:0 0 0 3px #fff,0 0 0 6px #e2364f}
@@ -1489,21 +1496,21 @@ fixProfile=function(p){_fixProfile(p);p.owned.acc=Array.isArray(p.owned.acc)?p.o
 // ---------- tarjetas de amigo y códigos ----------
 const b64u={enc:s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))};
 function mkCode(kind,o){const j=JSON.stringify(o);return kind+'.'+b64u.enc(j)+'.'+hashStr(kind+j).toString(36)}
-function rdCode(txt){const m=String(txt||'').match(/(AF[ARS])\.([A-Za-z0-9_-]+)\.([a-z0-9]+)/);if(!m)return null;try{const j=b64u.dec(m[2]);if(hashStr(m[1]+j).toString(36)!==m[3])return null;const o=JSON.parse(j);return o&&typeof o==='object'?{k:m[1],o}:null}catch(e){return null}}
+function rdCode(txt){const m=String(txt||'').match(/(AF[ARSV])\.([A-Za-z0-9_-]+)\.([a-z0-9]+)/);if(!m)return null;try{const j=b64u.dec(m[2]);if(hashStr(m[1]+j).toString(36)!==m[3])return null;const o=JSON.parse(j);return o&&typeof o==='object'?{k:m[1],o}:null}catch(e){return null}}
 const linkOf=code=>location.origin+location.pathname+'?c='+code;
 const best60=(P,e)=>e==='plank'?maxPB(P,'plank'):(P.pb[e]['60']||0);
 function wkStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d}
 function wkOf(P){const s=wkStart(),o={pushup:0,situp:0,plank:0,reps:0};for(const h of P.hist){if(h.t<s||!h.v)continue;if(h.ex==='plank'){o.plank=Math.max(o.plank,h.s);}else{if(h.dur===60)o[h.ex]=Math.max(o[h.ex],h.s);o.reps+=h.s}}return o}
 function pubOf(P){const S=pStats(P);return{fid:P.fid,uname:P.u||'',name:P.name,av:P.av,avBg:P.avBg,frame:P.frame,card:P.card,ban:P.ban,title:P.title,cc:P.cc,dorsal:P.dorsal,level:P.level,media:S.media,stats:S,
  rp:{pushup:P.rank.pushup.rp,situp:P.rank.situp.rp,plank:P.rank.plank.rp},best:{pushup:best60(P,'pushup'),situp:best60(P,'situp'),plank:best60(P,'plank')},tot:{...P.totals},days:activeDays(P),wins:P.wins,
- show:(P.show||[]).filter(a=>P.ach[a]).slice(0,3),bio:P.bio,wk:wkOf(P),photo:photoOk(P.photo)&&P.usePhoto!==false?P.photo:null,at:Date.now()}}
-function cardOf(P,thumb){const p=pubOf(P);const S=p.stats;return{i:p.fid,u:p.uname,n:p.name,a:p.av,b:p.avBg,f:p.frame,c:p.card,g:p.ban,t:p.title,k:p.cc,d:p.dorsal,l:p.level,s:STK.map(k=>S[k]),p:S.pos,r:EXK.map(e=>p.rp[e]),x:EXK.map(e=>p.best[e]),y:p.days,w:p.wins,v:p.show,o:sStr(p.bio,90),z:[p.tot.pushup,p.tot.situp,p.tot.plank],q:[p.wk.pushup,p.wk.situp,p.wk.plank,p.wk.reps,wkStart()],h:thumb||'',at:Date.now()}}
+ show:(P.show||[]).filter(a=>P.ach[a]).slice(0,3),bio:P.bio,wk:wkOf(P),elo:{pushup:eloOf(P,'pushup'),situp:eloOf(P,'situp'),plank:eloOf(P,'plank')},eloA:eloAll(P),photo:photoOk(P.photo)&&P.usePhoto!==false?P.photo:null,at:Date.now()}}
+function cardOf(P,thumb){const p=pubOf(P);const S=p.stats;return{i:p.fid,u:p.uname,n:p.name,a:p.av,b:p.avBg,f:p.frame,c:p.card,g:p.ban,t:p.title,k:p.cc,d:p.dorsal,l:p.level,s:STK.map(k=>S[k]),p:S.pos,r:EXK.map(e=>p.rp[e]),x:EXK.map(e=>p.best[e]),y:p.days,w:p.wins,v:p.show,o:sStr(p.bio,90),z:[p.tot.pushup,p.tot.situp,p.tot.plank],q:[p.wk.pushup,p.wk.situp,p.wk.plank,p.wk.reps,wkStart()],e:EXK.map(e=>p.elo[e]),h:thumb||'',at:Date.now()}}
 function sanCard(o){o=o||{};const arr=(x,n)=>Array.isArray(x)?x.slice(0,n):[];const S={};STK.forEach((k,i)=>S[k]=sInt(arr(o.s,6)[i],40,99));withMedia(S);if([...STK,'TOT'].includes(o.p))S.pos=o.p;
- const r=arr(o.r,3),x=arr(o.x,3),z=arr(o.z,3),q=arr(o.q,5);const wkOk=+q[4]===wkStart();
+ const r=arr(o.r,3),x=arr(o.x,3),z=arr(o.z,3),q=arr(o.q,5),el=arr(o.e,3);const elo={pushup:sInt(el[0]||800,100,4000),situp:sInt(el[1]||800,100,4000),plank:sInt(el[2]||800,100,4000)};const wkOk=+q[4]===wkStart();
  return{fid:String(o.i||'').replace(/[^a-z0-9]/g,'').slice(0,16),uname:normU(o.u).slice(0,16),name:sStr(o.n,18)||'Atleta',av:AVM[o.a]?o.a:'pesa',avBg:/^#[0-9a-f]{6}$/i.test(o.b||'')?o.b:'',frame:FRAMES.find(f=>f.id===o.f)?o.f:'none',card:CARDS.find(c=>c.id===o.c)?o.c:'auto',ban:BANS.find(b=>b.id===o.g)?o.g:'ultramar',
   title:sStr(o.t,30),cc:/^[A-Z]{2}$/.test(o.k||'')?o.k:'',dorsal:sInt(o.d,1,99),level:sInt(o.l,1,999),media:S.media,stats:S,rp:{pushup:sInt(r[0],0,9999),situp:sInt(r[1],0,9999),plank:sInt(r[2],0,9999)},
   best:{pushup:sInt(x[0],0,999),situp:sInt(x[1],0,999),plank:sInt(x[2],0,9999)},tot:{pushup:sInt(z[0],0,1e7),situp:sInt(z[1],0,1e7),plank:sInt(z[2],0,1e8)},days:sInt(o.y,0,9999),wins:sInt(o.w,0,1e6),
-  show:arr(o.v,3).filter(a=>ACH.find(y=>y.id===a)),bio:sStr(o.o,90),wk:wkOk?{pushup:sInt(q[0],0,999),situp:sInt(q[1],0,999),plank:sInt(q[2],0,9999),reps:sInt(q[3],0,1e6)}:{pushup:0,situp:0,plank:0,reps:0},photo:photoOk(o.h)?o.h:null,at:sInt(o.at,0,9e12)}}
+  show:arr(o.v,3).filter(a=>ACH.find(y=>y.id===a)),bio:sStr(o.o,90),wk:wkOk?{pushup:sInt(q[0],0,999),situp:sInt(q[1],0,999),plank:sInt(q[2],0,9999),reps:sInt(q[3],0,1e6)}:{pushup:0,situp:0,plank:0,reps:0},photo:photoOk(o.h)?o.h:null,elo,eloA:Math.round((elo.pushup+elo.situp+elo.plank)/3),at:sInt(o.at,0,9e12)}}
 async function thumbOf(P){if(!photoOk(P.photo)||P.usePhoto===false)return '';try{const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=P.photo});const c=document.createElement('canvas');c.width=c.height=56;c.getContext('2d').drawImage(im,0,0,56,56);return c.toDataURL('image/jpeg',.6)}catch(e){return ''}}
 // amigo: {card} (de un enlace) o {loc:id} (cuenta de este teléfono, siempre al día)
 function frPub(P,fid){const f=P.friends[fid];if(!f)return null;if(f.loc){const Q=ST.accs[f.loc];return Q?{...pubOf(Q),loc:Q.id}:null}return f.card?{...f.card}:null}
@@ -1525,8 +1532,9 @@ async function handleCode(txt){const P=cur();const r=rdCode(txt);if(!r){toast('E
   if(o.fc){const c=sanCard(o.fc);if(c.fid&&c.fid!==P.fid&&!P.friends[c.fid])addCard(c,true)}
   if(P.chs.find(x=>x.id===id)){toast('Ese reto ya lo tienes');TAB='friends';render();return}
   if(o.to&&o.to!==P.fid&&!await ask('Este reto era para otra persona. ¿Aceptarlo igual?','Aceptar'))return;
-  P.chs=P.chs.slice(0,39);P.chs.unshift({id,dir:'in',fid:String(o.fid||'').slice(0,16),fname:sStr(o.n,18),fav:AVM[o.a]?o.a:'pesa',fbg:/^#[0-9a-f]{6}$/i.test(o.b||'')?o.b:'',ex,op:sInt(o.s,0,9999),times:decT(o.t),me:null,st:'open',at:Date.now()});
+  P.chs=P.chs.slice(0,39);P.chs.unshift({id,dir:'in',fid:String(o.fid||'').slice(0,16),fname:sStr(o.n,18),fav:AVM[o.a]?o.a:'pesa',fbg:/^#[0-9a-f]{6}$/i.test(o.b||'')?o.b:'',ex,op:sInt(o.s,0,9999),oe:sInt(o.e||800,100,4000),times:decT(o.t),me:null,st:'open',at:Date.now()});
   save();TAB='friends';closeSheet();render();toast(sStr(o.n,18)+' te retó a '+EX[ex].n.toLowerCase()+': '+sInt(o.s,0,9999)+(ex==='plank'?' s':''));SFX.pop();return}
+ if(r.k==='AFV'){const o=r.o;lvJoin(o.r,{ex:o.ex,x:o.x,n:o.n});return}
  if(r.k==='AFS'){const o=r.o,ch=P.chs.find(x=>x.id===String(o.id||'')&&x.dir==='out');if(!ch){toast('Ese resultado es de un reto que no está en esta cuenta');return}
   if(ch.st==='done'){toast('Ese resultado ya lo tenías');return}ch.op=sInt(o.s,0,9999);ch.st='done';ch.doneAt=Date.now();chReward(P,ch,true);save();TAB='friends';closeSheet();render()}}
 const encT=ts=>ts.slice(0,400).map(t=>Math.round(t*10).toString(36)).join(',');
@@ -1534,8 +1542,9 @@ const decT=s=>String(s||'').split(',').filter(Boolean).slice(0,400).map(x=>parse
 
 // ---------- retos ----------
 const chDur=e=>e==='plank'?120:60;
-function chReward(P,ch,notify){if(ch.rw)return;ch.rw=1;const me=ch.me,op=ch.op;
- if(me>op){P.soc.chWon=(P.soc.chWon||0)+1;P.coins+=30;if(notify)toast('¡Ganaste el reto contra '+ch.fname+'! '+me+' a '+op+' · +30 monedas')}else if(notify)toast(me<op?ch.fname+' ganó el reto: '+op+' a '+me:'Empate con '+ch.fname);achNow(P)}
+function chReward(P,ch,notify){if(ch.rw)return null;ch.rw=1;const me=ch.me,op=ch.op,res=me>op?'win':me<op?'loss':'draw';
+ const e=eloUpd(P,ch.ex,ch.oe||800,res),r=rpAdd(P,ch.ex,res==='win'?15:res==='draw'?3:-5);duelRec(P,ch.fid,res);
+ if(res==='win'){P.soc.chWon=(P.soc.chWon||0)+1;P.coins+=30;if(notify)toast('¡Ganaste el reto contra '+ch.fname+'! '+me+' a '+op+' · '+rpTxt(r,ch.ex))}else if(notify)toast(res==='loss'?ch.fname+' ganó el reto: '+op+' a '+me:'Empate con '+ch.fname);achNow(P);return{e,r}}
 function chalStart(fid,ex){const P=cur(),f=frPub(P,fid);if(!f)return;closeSheet();openMatch({kind:'train',ex,dur:chDur(ex),ghostOn:false,comp:true,label:'Reto para '+f.name,chalSend:{fid,name:f.name,loc:f.loc||null}})}
 function chalAcceptStart(id){const P=cur(),c=P.chs.find(x=>x.id===id);if(!c||c.st!=='open'||c.dir!=='in')return;const ex=c.ex;
  const dur=chDur(ex),ts=c.times&&c.times.length?c.times:Array.from({length:c.op},(_,i)=>+((i+1)*dur/(c.op+1)).toFixed(1));const ghost=ex==='plank'?{hold:c.op,delay:0,final:c.op}:{times:ts,final:ts.length};
@@ -1543,18 +1552,18 @@ function chalAcceptStart(id){const P=cur(),c=P.chs.find(x=>x.id===id);if(!c||c.s
  closeSheet();openMatch({kind:'train',ex,dur:chDur(ex),ghostOn:false,comp:true,ghost,who,label:'Reto de '+c.fname,chalAcc:{id}})}
 function chalAfter(o){const cfg=M&&M.cfg;const P=cur();const times=(M.counter&&M.counter.times||[]).filter(t=>t>=0);
  if(cfg.chalSend){if(!o.ver)return{txt:'Esta serie no quedó verificada, así que no se creó el reto. Usa la cámara en vivo o el sensor de movimiento.'};const c=cfg.chalSend,id=P.fid+Date.now().toString(36);
-  const ch={id,dir:'out',fid:c.fid,fname:c.name,ex:o.ex,me:o.score,op:null,st:'open',at:Date.now(),loc:c.loc,t:o.ex==='plank'?[]:times.slice(0,400)};P.chs.unshift(ch);P.chs=P.chs.slice(0,40);P.soc.chSent=(P.soc.chSent||0)+1;
-  if(c.loc&&ST.accs[c.loc]){const Q=ST.accs[c.loc];Q.chs.unshift({id,dir:'in',fid:P.fid,fname:P.name,fav:P.av,fbg:P.avBg,ex:o.ex,op:o.score,times:o.ex==='plank'?[]:times.slice(0,400),me:null,st:'open',at:Date.now(),loc:P.id});
+  const fp0=frPub(P,c.fid);const ch={id,dir:'out',fid:c.fid,fname:c.name,ex:o.ex,me:o.score,op:null,oe:fp0&&fp0.elo?fp0.elo[o.ex]:800,st:'open',at:Date.now(),loc:c.loc,t:o.ex==='plank'?[]:times.slice(0,400)};P.chs.unshift(ch);P.chs=P.chs.slice(0,40);P.soc.chSent=(P.soc.chSent||0)+1;
+  if(c.loc&&ST.accs[c.loc]){const Q=ST.accs[c.loc];Q.chs.unshift({id,dir:'in',fid:P.fid,fname:P.name,fav:P.av,fbg:P.avBg,ex:o.ex,op:o.score,oe:eloOf(P,o.ex),times:o.ex==='plank'?[]:times.slice(0,400),me:null,st:'open',at:Date.now(),loc:P.id});
    return{txt:'Reto enviado a '+c.name+' (en este teléfono). Tiene que superar '+o.score+(o.ex==='plank'?' s':'')+'.'}}
   return{txt:'Tu reto está listo. Mándaselo a '+c.name+': tiene que superar '+o.score+(o.ex==='plank'?' s':'')+'.',share:id}}
  if(cfg.chalAcc){const ch=P.chs.find(x=>x.id===cfg.chalAcc.id);if(!ch)return null;if(!o.ver)return{txt:'Esta serie no quedó verificada, así que el reto sigue pendiente. Repítelo con la cámara en vivo o el sensor de movimiento.'};
-  ch.me=o.score;ch.st='done';ch.doneAt=Date.now();P.soc.chPlayed=(P.soc.chPlayed||0)+1;chReward(P,ch,false);const w=ch.me>ch.op,d=ch.me===ch.op;
+  ch.me=o.score;ch.st='done';ch.doneAt=Date.now();P.soc.chPlayed=(P.soc.chPlayed||0)+1;const rw=chReward(P,ch,false);const w=ch.me>ch.op,d=ch.me===ch.op;
   if(ch.loc&&ST.accs[ch.loc]){const Q=ST.accs[ch.loc],oc=Q.chs.find(x=>x.id===ch.id);if(oc){oc.op=o.score;oc.st='done';oc.doneAt=Date.now()}}
-  return{txt:w?`¡Ganaste el reto de ${ch.fname}! ${ch.me} a ${ch.op} · +30 monedas`:d?`Empate con ${ch.fname}: ${ch.me} a ${ch.op}`:`${ch.fname} gana el reto: ${ch.op} a ${ch.me}. ¡Pídele la revancha!`,res:w?'win':d?'draw':'loss',op:ch.op,on:ch.fname,result:ch.loc?null:ch.id}}
+  return{txt:(w?`¡Ganaste el reto de ${ch.fname}! ${ch.me} a ${ch.op} · +30 monedas`:d?`Empate con ${ch.fname}: ${ch.me} a ${ch.op}`:`${ch.fname} gana el reto: ${ch.op} a ${ch.me}. ¡Pídele la revancha!`)+(rw?' · '+rpTxt(rw.r,ch.ex)+' · '+eloTxt(rw.e):''),res:w?'win':d?'draw':'loss',op:ch.op,on:ch.fname,result:ch.loc?null:ch.id}}
  return null}
 async function chShare(id){const P=cur(),ch=P.chs.find(x=>x.id===id);if(!ch)return;
  if(ch.dir==='out'){const times=ch.t||[];
-  const code=mkCode('AFR',{id,fid:P.fid,to:ch.fid,n:P.name,a:P.av,b:P.avBg,ex:ch.ex,s:ch.me,t:ch.ex==='plank'?'':encT(times),fc:cardOf(P,'')});
+  const code=mkCode('AFR',{id,fid:P.fid,to:ch.fid,n:P.name,a:P.av,b:P.avBg,ex:ch.ex,s:ch.me,e:eloOf(P,ch.ex),t:ch.ex==='plank'?'':encT(times),fc:cardOf(P,'')});
   await shareTxt('¡Te reto en AllcomFit! Hice '+ch.me+(ch.ex==='plank'?' s de plancha':' '+EX[ch.ex].n.toLowerCase()+' en 60 s')+'. ¿Me superas?',linkOf(code))}
  else if(ch.st==='done'){const code=mkCode('AFS',{id,s:ch.me,n:P.name});await shareTxt('Mi resultado en tu reto de AllcomFit: '+ch.me+(ch.ex==='plank'?' s':'')+'. Ábrelo para verlo:',linkOf(code))}}
 
@@ -1659,38 +1668,44 @@ function admHTML(){const L=accList();if(ST.admin&&ST.accs[ST.admin]&&!admOk)retu
 // ---------- vistas: Amigos ----------
 let frRk='media';
 function frRows(P){const mine={...pubOf(P),me:1,id:P.fid};const L=[mine,...frIds(P).map(id=>({...frPub(P,id),id}))];
- const v=p=>frRk==='media'?p.media:frRk==='days'?p.days:frRk==='wk'?p.wk.reps:p.best[frRk];return L.map(p=>({p,v:v(p)})).sort((a,b)=>b.v-a.v)}
+ const v=p=>frRk==='media'?p.media:frRk==='elo'?(p.eloA||800):frRk==='days'?p.days:frRk==='wk'?p.wk.reps:p.best[frRk];return L.map(p=>({p,v:v(p)})).sort((a,b)=>b.v-a.v)}
 function vFriends(P){const ids=frIds(P),chIn=P.chs.filter(c=>c.dir==='in'&&c.st==='open'),rows=frRows(P);
  const others=accList().filter(a=>a.id!==P.id&&!P.friends[a.fid]);
  const recent=P.chs.filter(c=>!(c.dir==='in'&&c.st==='open')).slice(0,10);
- return `<section class="sec"><div class="card uchip"><div><b>Tu tarjeta de amigo</b><br><small class="mut">Mándala por WhatsApp: quien la abra te agrega.</small></div><button class="btn sm" data-act="fr-share">Compartir</button></div></section>
+ const lvC=`<section class="sec"><h2 class="t">Batalla en vivo</h2><div class="card lvc">${LV.room?`<div class="cta"><div><b>Estás en una sala</b><br><small class="mut">${LV.room.ex?esc(EX[LV.room.ex].n)+' · ':''}Sala ${codeFmt(LV.room.code)}</small></div><button class="btn sm" data-act="lv-open">Abrir sala</button></div>`:`<p style="margin-top:0">Los dos con la cámara en vivo, al mismo tiempo y con el marcador en directo. Crea una sala y manda el enlace.</p><div class="grid3">${EXK.map(e=>`<button class="btn" data-act="lv-new" data-arg="${e}">${EX[e].n}</button>`).join('')}</div>
+  <div class="srch" style="margin-top:10px"><input id="lvCode" placeholder="Código de sala (8 letras)" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="9"><button class="btn2 sm" data-act="lv-join" style="width:auto">Unirme</button></div>`}</div></section>`;
+ return lvC+`<section class="sec"><div class="card uchip"><div><b>Tu tarjeta de amigo</b><br><small class="mut">Mándala por WhatsApp: quien la abra te agrega.</small></div><button class="btn sm" data-act="fr-share">Compartir</button></div></section>
  <section class="sec"><h2 class="t">Agregar amigo</h2><div class="srch"><input id="frQ" placeholder="Pega aquí el enlace o código de tu amigo" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="btn sm" data-act="fr-paste">Agregar</button></div>
   ${others.length?`<div class="lbl">De este teléfono</div><div class="card" style="padding:6px">${others.map(a=>`<div class="lb np">${avatar(a,38)}<div><div class="n">${esc(a.name)}</div><small>${a.u?'@'+esc(a.u):'sin contraseña'} · Nivel ${a.level}</small></div><button class="btn sm" data-act="fr-loc" data-arg="${esc(a.id)}">Agregar</button></div>`).join('')}</div>`:''}</section>
  ${chIn.length?`<section class="sec"><h2 class="t">Retos para ti<small>${chIn.length}</small></h2><div style="display:grid;gap:10px">${chIn.map(c=>`<div class="card chc">${exIcon(c.ex)}<div><b>${esc(c.fname)} te reta</b><br><small class="mut">${esc(EX[c.ex].n)} · ${chDur(c.ex)} s · hizo <b>${c.op}${c.ex==='plank'?' s':''}</b></small></div><span class="row" style="gap:6px"><button class="btn sm" data-act="ch-acc" data-arg="${esc(c.id)}">Jugar</button><button class="btn2 sm" data-act="ch-del" data-arg="${esc(c.id)}" aria-label="Descartar">✕</button></span></div>`).join('')}</div></section>`:''}
- <section class="sec"><h2 class="t">Tus amigos<small>${ids.length}</small></h2>${ids.length?`<div class="card" style="padding:6px">${ids.map(id=>{const f=frPub(P,id);return `<button class="lb np" data-act="fr-open" data-arg="${esc(id)}">${avatar(f,40)}<div><div class="n">${esc(f.name)} ${flag(f.cc)}</div><small>${f.uname?'@'+esc(f.uname)+' · ':''}Nv ${f.level}${f.loc?' · este teléfono':' · datos de '+tsAgo(f.at)}</small></div><span class="mdc">${f.media}</span></button>`}).join('')}</div>`:'<div class="card empty">Aún no tienes amigos. Toca «Compartir» y manda tu tarjeta, o pega aquí la de tu amigo.</div>'}</section>
- <section class="sec"><h2 class="t">Ranking de amigos<button data-act="tel-open">Este teléfono</button></h2><div class="chips" style="margin-bottom:10px">${[['media','Media'],['pushup','Lagartijas'],['situp','Abdominales'],['plank','Plancha'],['wk','Semana'],['days','Racha']].map(([k,l])=>`<button class="chip ${frRk===k?'on':''}" data-act="fr-rk" data-arg="${k}">${l}</button>`).join('')}</div>
- <div class="card" style="padding:6px">${rows.map((x,i)=>`<${x.p.me?'div':'button'} class="lb ${x.p.me?'me':''}" ${x.p.me?'':`data-act="fr-open" data-arg="${esc(x.p.id)}"`}><span class="pos">${i+1}</span>${avatar(x.p,38)}<div><div class="n">${esc(x.p.name)}${x.p.me?' (tú)':''}</div><small>${{media:'Media de la carta',days:'Días seguidos',wk:'Repeticiones esta semana',plank:'Mejor plancha'}[frRk]||'Mejor serie de 60 s'}</small></div><span class="mdc">${x.v}${frRk==='plank'&&x.v?' s':''}</span></${x.p.me?'div':'button'}>`).join('')}</div>
+ <section class="sec"><h2 class="t">Tus amigos<small>${ids.length}</small></h2>${ids.length?`<div class="card" style="padding:6px">${ids.map(id=>{const f=frPub(P,id);return `<button class="lb np" data-act="fr-open" data-arg="${esc(id)}">${avatar(f,40)}<div><div class="n">${esc(f.name)} ${flag(f.cc)}</div><small>${f.uname?'@'+esc(f.uname)+' · ':''}Elo ${f.eloA||800} · Nv ${f.level}${f.loc?' · este teléfono':' · '+tsAgo(f.at)}</small></div><span class="mdc">${f.media}</span></button>`}).join('')}</div>`:'<div class="card empty">Aún no tienes amigos. Toca «Compartir» y manda tu tarjeta, o pega aquí la de tu amigo.</div>'}</section>
+ <section class="sec"><h2 class="t">Ranking de amigos<button data-act="tel-open">Este teléfono</button></h2><div class="chips" style="margin-bottom:10px">${[['media','Media'],['elo','Elo'],['pushup','Lagartijas'],['situp','Abdominales'],['plank','Plancha'],['wk','Semana'],['days','Racha']].map(([k,l])=>`<button class="chip ${frRk===k?'on':''}" data-act="fr-rk" data-arg="${k}">${l}</button>`).join('')}</div>
+ <div class="card" style="padding:6px">${rows.map((x,i)=>`<${x.p.me?'div':'button'} class="lb ${x.p.me?'me':''}" ${x.p.me?'':`data-act="fr-open" data-arg="${esc(x.p.id)}"`}><span class="pos">${i+1}</span>${avatar(x.p,38)}<div><div class="n">${esc(x.p.name)}${x.p.me?' (tú)':''}</div><small>${{media:'Media de la carta',elo:'Elo promedio',days:'Días seguidos',wk:'Repeticiones esta semana',plank:'Mejor plancha'}[frRk]||'Mejor serie de 60 s'}</small></div><span class="mdc">${x.v}${frRk==='plank'&&x.v?' s':''}</span></${x.p.me?'div':'button'}>`).join('')}</div>
  <p class="mut" style="font-size:13px">Los datos de los amigos de otros teléfonos se actualizan cuando te mandan su tarjeta de nuevo.</p></section>
+ <section class="sec"><h2 class="t">Invita a quien no tiene cuenta</h2><div class="card"><p style="margin-top:0">AllcomFit es gratis y no pide correo. Así llega tu amigo:</p><ol class="steps"><li>Le mandas la invitación por WhatsApp (botón de abajo).</li><li>La abre en Chrome y toca <b>⋮ → Instalar app</b> (en iPhone: <b>Compartir → Agregar a inicio</b>).</li><li>Crea su cuenta con usuario y contraseña. No hace falta correo.</li><li>Al crearla, te agrega como amigo solo: el enlace lleva tu tarjeta.</li><li>¡Listo! Ya pueden hacer batallas en vivo con la cámara o retos por turnos.</li></ol><button class="btn" data-act="fr-invite">Invitar por WhatsApp</button></div></section>
  ${recent.length?`<section class="sec"><h2 class="t">Últimos retos</h2><div class="card" style="padding:6px">${recent.map(c=>{const open=c.st!=='done',a=c.me,b=c.op;const tag=open?'Esperando':a>b?'Ganaste':a<b?'Perdiste':'Empate';
   const btn=c.dir==='out'&&open&&!c.loc?`<button class="btn sm" data-act="ch-share" data-arg="${esc(c.id)}">Enviar</button>`:c.dir==='in'&&!open&&!c.loc?`<button class="btn2 sm" data-act="ch-share" data-arg="${esc(c.id)}">Mandar resultado</button>`:'';
-  return `<div class="hi"><span class="tag ${open?'':a>b?'w':a<b?'l':''}">${tag}</span><div><div style="font-weight:600">${esc(EX[c.ex].n)} · ${c.dir==='out'?'retaste a':'reto de'} ${esc(c.fname)}</div><small class="mut">${open?(c.dir==='out'?'Tu marca: '+a:''):'Tú '+a+' · '+esc(c.fname)+' '+b}</small></div><span class="row" style="gap:4px">${btn}<button class="x sm" data-act="ch-del" data-arg="${esc(c.id)}" aria-label="Borrar">✕</button></span></div>`}).join('')}</div></section>`:''}`}
+  return `<div class="hi"><span class="tag ${open?'':a>b?'w':a<b?'l':''}">${tag}</span><div><div style="font-weight:600">${esc(EX[c.ex].n)} · ${c.dir==='out'?'retaste a':'reto de'} ${esc(c.fname)} <small class="mut">(por turnos)</small></div><small class="mut">${open?(c.dir==='out'?'Tu marca: '+a:''):'Tú '+a+' · '+esc(c.fname)+' '+b}</small></div><span class="row" style="gap:4px">${btn}<button class="x sm" data-act="ch-del" data-arg="${esc(c.id)}" aria-label="Borrar">✕</button></span></div>`}).join('')}</div></section>`:''}`}
 function frHTML(id){const P=cur(),f=frPub(P,id);if(!f)return shHd('Amigo')+'<div class="card empty">Ese amigo ya no está.</div>';const b=banOf(f.ban);
  return shHd(esc(f.name))+`<div class="edp ${b.dk?'dk':''}" style="background:${b.bg}">${fcard(f,160)}</div>
  <p style="margin-top:0;text-align:center">${f.uname?'<b>@'+esc(f.uname)+'</b> · ':''}${esc(f.title)} · Nivel ${f.level} ${flag(f.cc)}<br><small class="mut">${f.loc?'Cuenta de este teléfono: siempre al día.':'Datos de '+tsAgo(f.at)+'. Pídele que te mande su tarjeta para actualizar.'}</small>${f.bio?`<br><span class="mut">«${esc(f.bio)}»</span>`:''}</p>
  ${f.show.length?`<div class="vit">${f.show.map(a=>{const x=ACH.find(y=>y.id===a),i=ACH.indexOf(x);return x?`<div><span>${medal(true,i)}</span><b>${esc(x.n)}</b></div>`:''}).join('')}</div>`:''}
  <div class="card grid3" style="text-align:center;margin-bottom:12px">${[[f.best.pushup,'Lagartijas en 60 s'],[f.best.situp,'Abdominales en 60 s'],[f.best.plank+' s','Mejor plancha'],[f.days,'Días seguidos'],[f.wins,'Victorias'],[f.tot.pushup+f.tot.situp,'Reps totales']].map(([v,l])=>`<div><b class="num" style="font-size:24px;display:block">${esc(v)}</b><small class="mut" style="font-weight:600">${l}</small></div>`).join('')}</div>
- <div class="card" style="display:grid;gap:8px;margin-bottom:12px">${EXK.map(e=>`<div class="row">${badge(f.rp[e],34)}<b style="flex:1">${EX[e].n}</b><span class="mut" style="font-weight:600">${esc(rankOf(f.rp[e]).label)}</span></div>`).join('')}</div>
- <div class="lbl">Retar a ${esc(f.name)} · 60 s (plancha: 2 min)</div><div class="grid3">${EXK.map(e=>`<button class="btn" data-act="ch-new" data-arg="${esc(id)}|${e}">${EX[e].n}</button>`).join('')}</div>
- <p class="mut" style="font-size:13px">Haces tu serie y ${esc(f.name)} tiene que superarla. Vale con la cámara en vivo o el sensor de movimiento.</p>
+ <div class="card" style="display:grid;gap:8px;margin-bottom:12px">${EXK.map(e=>`<div class="row">${badge(f.rp[e],34)}<b style="flex:1">${EX[e].n}</b><span class="mut" style="font-weight:600">${esc(rankOf(f.rp[e]).label)} · Elo ${f.elo?f.elo[e]:800}</span></div>`).join('')}</div>
+ ${(()=>{const d=duelOf(P,id);return d.w+d.l+d.d?`<p style="text-align:center;font-weight:700;margin:0 0 10px">Tus duelos con ${esc(f.name)}: ${d.w}V ${d.l}D${d.d?' '+d.d+'E':''}</p>`:''})()}
+ ${f.loc?'':`<div class="lbl">Batalla en vivo con ${esc(f.name)}</div><div class="grid3">${EXK.map(e=>`<button class="btn" data-act="lv-newf" data-arg="${esc(id)}|${e}">${EX[e].n}</button>`).join('')}</div><p class="mut" style="font-size:13px">Los dos con cámara a la vez y el marcador en vivo. Se crea una sala y le mandas el enlace.</p>`}
+ <div class="lbl">Reto por turnos · 60 s (plancha: 2 min)</div><div class="grid3">${EXK.map(e=>`<button class="${f.loc?'btn':'btn2'}" data-act="ch-new" data-arg="${esc(id)}|${e}">${EX[e].n}</button>`).join('')}</div>
+ <p class="mut" style="font-size:13px">Haces tu serie y ${esc(f.name)} la intenta superar cuando pueda.${f.loc?' Como usan el mismo teléfono, el reto le llega directo.':''}</p>
  <button class="btn2" data-act="fr-del" data-arg="${esc(id)}" style="color:var(--bad);margin-top:8px">Eliminar amigo</button>`}
 let telEx='media';
-function telHTML(){const L=accList().map(a=>({a,p:pubOf(a)}));const v=x=>telEx==='media'?x.p.media:telEx==='wk'?x.p.wk.reps:telEx==='days'?x.p.days:x.p.best[telEx];L.sort((x,y)=>v(y)-v(x));
- return shHd('Ranking de este teléfono')+`<div class="chips" style="margin-bottom:10px">${[['media','Media'],['pushup','Lagartijas'],['situp','Abdominales'],['plank','Plancha'],['wk','Semana'],['days','Racha']].map(([k,l])=>`<button class="chip ${telEx===k?'on':''}" data-act="tel-ex" data-arg="${k}">${l}</button>`).join('')}</div>
+function telHTML(){const L=accList().map(a=>({a,p:pubOf(a)}));const v=x=>telEx==='media'?x.p.media:telEx==='elo'?x.p.eloA:telEx==='wk'?x.p.wk.reps:telEx==='days'?x.p.days:x.p.best[telEx];L.sort((x,y)=>v(y)-v(x));
+ return shHd('Ranking de este teléfono')+`<div class="chips" style="margin-bottom:10px">${[['media','Media'],['elo','Elo'],['pushup','Lagartijas'],['situp','Abdominales'],['plank','Plancha'],['wk','Semana'],['days','Racha']].map(([k,l])=>`<button class="chip ${telEx===k?'on':''}" data-act="tel-ex" data-arg="${k}">${l}</button>`).join('')}</div>
  <div class="card" style="padding:6px">${L.map((x,i)=>`<div class="lb ${x.a.id===ST.cur?'me':''}"><span class="pos">${i+1}</span>${avatar(x.a,38)}<div><div class="n">${esc(x.a.name)}</div><small>${x.a.u?'@'+esc(x.a.u):'sin contraseña'}</small></div><span class="mdc">${v(x)}${telEx==='plank'&&v(x)?' s':''}</span></div>`).join('')}</div>`}
 
 // ---------- vistas: Inicio, Entrenar, Perfil, Personalizar, Ajustes, Cuentas ----------
 function homeExtra(P){let h='';const chIn=P.chs.filter(c=>c.dir==='in'&&c.st==='open').length;
  if(!P.pw)h+=`<section class="sec"><div class="card cta"><div><b>Protege tu cuenta</b><br><small class="mut">Ponle usuario y contraseña para que nadie más la use.</small></div><button class="btn sm" data-act="acct">Proteger</button></div></section>`;
+ if(LV.room)h+=`<section class="sec"><button class="card cta" data-act="lv-open" style="width:100%;text-align:start"><div><b>Estás en una sala de batalla en vivo</b><br><small class="mut">${LV.room.opp?esc(LV.room.opp.n)+' está en la sala':'Esperando rival'} · toca para abrirla</small></div><span class="mdc">VS</span></button></section>`;
  if(chIn)h+=`<section class="sec"><button class="card cta" data-act="tab" data-arg="friends" style="width:100%;text-align:start"><div><b>${chIn} ${chIn>1?'retos te esperan':'reto te espera'}</b><br><small class="mut">Toca para verlos en Amigos.</small></div><span class="mdc">${chIn}</span></button></section>`;
  const sd=activeDays(P),dots=[];for(let i=6;i>=0;i--){const d=dayKey(new Date(Date.now()-i*864e5));dots.push(`<i class="${(P.dayLog||[]).includes(d)?'on':''} ${i===0?'td':''}"></i>`)}
  const nm=STKM.find(([d])=>d>sd),ready=chestReady(P),opened=P.chest&&P.chest.d===todayKey();
@@ -1710,7 +1725,7 @@ function plansHTML(P){const x=planDay(P),done=P.plansDone||[];
 const _vTrain=vTrain;vTrain=P=>plansHTML(P)+_vTrain(P);
 const _vMe=vMe;vMe=P=>{const h=_vMe(P);
  const vit=(P.show||[]).filter(a=>P.ach[a]).map(a=>{const x=ACH.find(y=>y.id===a),i=ACH.indexOf(x);return x?`<div><span>${medal(true,i)}</span><b>${esc(x.n)}</b></div>`:''}).join('');
- const acc=`<section class="sec"><button class="card cta" data-act="acct" style="width:100%;text-align:start"><div><b>${P.u?'@'+esc(P.u):'Sin contraseña'}</b>${isAdmin(P)?' <span class="tagp">Admin</span>':''}<br><small class="mut">${P.pw?'Tu cuenta · contraseña, cerrar sesión':'Toca para ponerle usuario y contraseña'}</small></div><span class="mdc">›</span></button></section>`;
+ const acc=`<section class="sec"><button class="card cta" data-act="acct" style="width:100%;text-align:start"><div><b>${P.u?'@'+esc(P.u):'Sin contraseña'}</b>${isAdmin(P)?' <span class="tagp">Admin</span>':''} <span class="tagp">Elo ${eloAll(P)}</span><br><small class="mut">${P.pw?'Tu cuenta · contraseña, cerrar sesión':'Toca para ponerle usuario y contraseña'}</small></div><span class="mdc">›</span></button></section>`;
  const i=h.indexOf('<section class="sec"><div class="btns">');return h.slice(0,i)+(vit?`<section class="sec"><div class="vit">${vit}</div></section>`:'')+acc+h.slice(i)};
 function acctHTML(){const P=cur();
  if(!P.pw)return shHd('Proteger tu cuenta')+`<p style="margin-top:0">Ponle usuario y contraseña a <b>${esc(P.name)}</b>. Al abrir la app, cada persona elige su cuenta y escribe su contraseña.</p><p id="auErr" class="aerr" hidden></p>${unF('stU',P.u||normU(P.name).slice(0,16))}${pwF('stP','Contraseña (mínimo 4)','new-password')}${pwF('stP2','Repite la contraseña','new-password')}${hintF('stH')}<button class="btn" data-act="st-go">Guardar</button>`;
@@ -1731,7 +1746,7 @@ editHTML=function(){let h=_editHTML();const P=cur();const ph=photoOk(ED.photo);
  return h+'<input type="file" id="phIn" accept="image/*" hidden>'};
 const _settingsHTML=settingsHTML;
 settingsHTML=function(){const P=cur();let h=_settingsHTML();
- return h+`<h3 style="font-size:22px;margin:18px 0 8px">Protector de racha</h3><div class="card"><p style="margin-top:0">Si un día no entrenas, un protector salva tu racha (se usa solo). Tienes <b>${P.freeze||0}</b> de 3.</p><button class="btn2" data-act="frz-buy" ${(P.freeze||0)>=3||P.coins<150?'disabled':''}>Comprar protector · ${coin(150)}</button></div>`};
+ return h+`<h3 style="font-size:22px;margin:18px 0 8px">Batallas en vivo</h3><div class="card"><p style="margin-top:0">Prueba si tu internet puede conectar con los servidores de las batallas en vivo.</p><div id="lvTest"></div><button class="btn2" data-act="lv-test">Probar conexión</button></div>`+`<h3 style="font-size:22px;margin:18px 0 8px">Protector de racha</h3><div class="card"><p style="margin-top:0">Si un día no entrenas, un protector salva tu racha (se usa solo). Tienes <b>${P.freeze||0}</b> de 3.</p><button class="btn2" data-act="frz-buy" ${(P.freeze||0)>=3||P.coins<150?'disabled':''}>Comprar protector · ${coin(150)}</button></div>`};
 accountsHTML=function(){const P=cur();return shHd('Cuentas')+`<div style="display:grid;gap:10px">${accList().map(a=>`<div class="card row">${avatar(a,48)}<div style="flex:1"><b>${esc(a.name)}</b>${isAdmin(a)?' <span class="tagp">Admin</span>':''}<br><small class="mut">${a.u?'@'+esc(a.u):'sin contraseña'} · Nivel ${a.level} · media ${pStats(a).media}</small></div>${a.id===ST.cur?'<span class="mut" style="font-weight:700">Activa</span>':''}</div>`).join('')}</div>
  <div style="display:grid;gap:10px;margin-top:14px"><button class="btn" data-act="logout">Cambiar de cuenta</button><button class="btn2" data-act="lg-new2">Crear otra cuenta</button>${isAdmin(P)||!ST.admin?'<button class="btn2" data-act="adm-open">Administrar cuentas</button>':''}<button class="btn2" data-act="backup">Copia de seguridad de mi cuenta</button><button class="btn2" data-act="restore">Restaurar desde código</button></div>`};
 
@@ -1743,12 +1758,14 @@ render=function(){applyAccent();const P=cur();
  const n=P.chs.filter(c=>c.dir==='in'&&c.st==='open').length,b=$('#navFrB');if(b){b.textContent=n||'';b.hidden=!n}};
 const _header=header;header=function(){_header();const P=cur();if(!P||SO.out){const s=$('#hd .pill');if(s)s.remove();$('#hd').querySelectorAll('.pill').forEach(e=>e.remove())}};
 const _showResults=showResults;
-showResults=function(o){const P=cur(),cfg=M&&M.cfg,isCh=cfg&&(cfg.chalSend||cfg.chalAcc);if(isCh)o.ghost=null;
+showResults=function(o){const P=cur(),cfg=M&&M.cfg,live=!!(cfg&&cfg.live&&LV.room),isCh=cfg&&(cfg.chalSend||cfg.chalAcc);if(isCh||live)o.ghost=null;const comp=compAfter(o);if(live)lvAfter(o);
  const td=todayT(P);td[o.ex]+=o.score;td.n++;
  const msgs=[];const pm=planCheck(P);if(pm)msgs.push(pm);msgs.push(...streakCheck(P));
  let cr=null;if(isCh){cr=chalAfter(o);if(cr&&cr.res){const H=P.hist[0];if(H){H.k='chal';H.r=cr.res;H.o=cr.op;H.on=cr.on}}}
  const got=checkAch(P);if(got.length)o.ach=(o.ach||[]).concat(got);save(true);
  _showResults(o);const box=$('#mPrep .res');if(!box)return;
+ if(live){box.insertAdjacentHTML('afterbegin','<div class="card chres lvres" id="lvRes"></div>');lvResUi();const rt=$('#mPrep [data-act=r-retry]');if(rt)rt.remove();const rc=$('#mPrep [data-act=r-close]');if(rc)rc.textContent='Volver a la sala'}
+ if(comp.length)box.insertAdjacentHTML('beforeend',`<div class="card" style="margin:10px 0;text-align:center">${comp.map(t=>`<p style="margin:3px 0;font-weight:700">${esc(t)}</p>`).join('')}</div>`);
  if(cr){const d=document.createElement('div');d.className='card chres';d.innerHTML=`<b>${esc(cr.txt)}</b>${cr.share?`<button class="btn" data-act="ch-share" data-arg="${esc(cr.share)}" style="margin-top:10px">Enviar reto por WhatsApp</button>`:''}${cr.result?`<button class="btn" data-act="ch-share" data-arg="${esc(cr.result)}" style="margin-top:10px">Mandarle mi resultado</button>`:''}`;box.prepend(d);if(cr.res==='win')SFX.win()}
  if(msgs.length||chestReady(P)){const d=document.createElement('div');d.className='card';d.style.margin='10px 0';d.innerHTML=msgs.map(m=>`<p style="margin:4px 0;font-weight:700">${esc(m)}</p>`).join('')+(chestReady(P)?'<p style="margin:4px 0" class="mut">Tu cofre diario está listo en Inicio.</p>':'');box.after(d)}};
 
@@ -1787,6 +1804,7 @@ Object.assign(A,{
  'adm-del':async id=>{const P=ST.accs[id];if(!P||isAdmin(P))return;if(!await ask('¿Eliminar la cuenta de '+P.name+' y todo su progreso? No se puede deshacer.','Eliminar'))return;delAcc(id,true)},
  'bk-all':()=>{const code='ACF2:'+btoa(unescape(encodeURIComponent(JSON.stringify({accs:ST.accs,admin:ST.admin}))));try{navigator.clipboard.writeText(code).then(()=>toast('Código de todas las cuentas copiado'),()=>showCode(code))}catch(e){showCode(code)}},
  'fr-share':()=>shareMyCard(),
+ 'fr-invite':async()=>{const P=cur();const code=mkCode('AFA',cardOf(P,await thumbOf(P)));P.soc.share=(P.soc.share||0)+1;achNow(P);save();await shareTxt('¡Únete a AllcomFit y compite conmigo con la cámara! Es gratis y sin correo:\n1) Abre este enlace en Chrome.\n2) Toca ⋮ → «Instalar app» (iPhone: Compartir → «Agregar a inicio»).\n3) Crea tu cuenta con usuario y contraseña.\n4) Me agregas solo y nos retamos en vivo. Soy @'+(P.u||P.name)+'.',linkOf(code))},
  'fr-paste':()=>{const t=val('frQ');if(!t.trim()){toast('Pega el enlace o código que te mandó tu amigo');return}handleCode(t)},
  'fr-addc':code=>{const r=rdCode(code);if(!r)return;const c=sanCard(r.o);const res=addCard(c);if(!res)return;closeSheet();TAB='friends';render();
   if(res==='new'){SFX.coin();openSheet(shHd('¡Nuevo amigo!')+`<p style="margin-top:0"><b>${esc(c.name)}</b> está en tus amigos. Mándale tu tarjeta para que también te agregue a ti.</p><button class="btn" data-act="fr-share">Mandarle mi tarjeta</button><button class="btn2" data-act="close" style="margin-top:10px">Ahora no</button>`)}else toast('Datos de '+c.name+' actualizados')},
@@ -1824,6 +1842,174 @@ document.addEventListener('keydown',e=>{const id=e.target&&e.target.id;if(e.key!
 (()=>{try{const q=new URLSearchParams(location.search).get('c');if(q&&rdCode(q)){SO.pend=q;history.replaceState(null,'',location.pathname)}}catch(e){}})();
 function socStart(){if(ST.out)SO.out=true;const P=cur();if(P&&P.set&&P.set.lock&&P.pw){SO.out=true;SO.pick=P.id}
  if(!SO.out&&P&&SO.pend){const c=SO.pend;SO.pend=null;setTimeout(()=>handleCode(c),600)}}
+
+// ================= Elo, rango por retos y torneos, batallas en vivo =================
+const eloBot=rp=>Math.round(800+Math.max(0,rp)*.55);
+const eloOf=(P,e)=>(P.elo&&P.elo[e])||800;
+const eloAll=P=>Math.round(EXK.reduce((s,e)=>s+eloOf(P,e),0)/3);
+function eloUpd(P,ex,opp,res){P.elo=P.elo||{};P.eloN=P.eloN||{};const me=eloOf(P,ex),n=P.eloN[ex]||0,K=n<15?40:n<40?28:20;
+ const S=res==='win'?1:res==='draw'?.5:0,E=1/(1+Math.pow(10,((+opp||800)-me)/400));P.elo[ex]=Math.max(100,Math.round(me+K*(S-E)));P.eloN[ex]=n+1;return{b:me,a:P.elo[ex]}}
+function rpAdd(P,ex,d){const R=P.rank[ex],b=R.rp;let n=b+d;if(d<0)n=Math.max(b>=1800?1800:Math.floor(b/300)*300,n);R.rp=Math.max(0,Math.round(n));R.best=Math.max(R.best||0,R.rp);return{b,a:R.rp,d:R.rp-b,promo:rankOf(R.rp).t>rankOf(b).t}}
+const eloTxt=x=>`Elo ${x.b} → ${x.a} (${x.a>=x.b?'+':''}${x.a-x.b})`;
+const rpTxt=(x,ex)=>`${x.d>=0?'+':''}${x.d} PR en ${EX[ex].n}`+(x.promo?` · ¡Subiste a ${TIERS[rankOf(x.a).t].n}!`:'');
+function duelRec(P,fid,res){P.duels=P.duels||{};const d=P.duels[fid]=P.duels[fid]||{w:0,l:0,d:0};d[res==='win'?'w':res==='loss'?'l':'d']++}
+const duelOf=(P,fid)=>(P.duels&&P.duels[fid])||{w:0,l:0,d:0};
+
+// títulos de torneo y logros nuevos
+TITLES.push(...[{id:'Campeón Novato',tw:'novato'},{id:'Rey del Core',tw:'core'},{id:'Muro de Acero',tw:'muro'},{id:'Campeón semanal',tw:'sem'},{id:'Triatleta',tw:'tri'},{id:'Campeón Olímpico',tw:'oli'},{id:'Finalista',tw:'final'},{id:'Duelista',p:0,req:'duel1'},{id:'Gladiador',p:0,req:'duel10'}].map(t=>({p:0,...t,n:t.id})));
+const TWN={novato:'la Copa Novato',core:'el Core Open',muro:'el Muro de Acero',sem:'un Desafío semanal',tri:'el Triatlón',oli:'la Copa Olímpica',final:'Llega a una final de torneo'};
+{const _o=isOwned;isOwned=(P,k,it)=>it.tw?!!(P.owned[k]&&P.owned[k].includes(it.id)):_o(P,k,it);const _l=lockTxt;lockTxt=(P,it)=>it.tw?(it.tw==='final'?TWN.final:'Gana '+TWN[it.tw]):_l(P,it)}
+ACH.push({id:'duel1',n:'Duelista',d:'Gana una batalla en vivo',rw:100,ck:P=>(P.soc.duelW||0)>=1},{id:'duel10',n:'Gladiador',d:'Gana 10 batallas en vivo',rw:500,ck:P=>(P.soc.duelW||0)>=10},{id:'elo1200',n:'Elo 1200',d:'Llega a 1200 de Elo en un ejercicio',rw:300,ck:P=>EXK.some(e=>eloOf(P,e)>=1200)});
+function titleGive(P,id){if(!P.owned.title.includes(id))P.owned.title.push(id);P.title=id}
+
+// resultados de partidas contra bots y torneos: Elo, rango y títulos
+function compAfter(o){const P=cur(),lines=[];if(!M||!M.bot||!o.res)return lines;const ex=o.ex;
+ lines.push(eloTxt(eloUpd(P,ex,eloBot(M.botRp),o.res)));
+ if(o.kind==='friendly'&&o.res!=='loss'){const r=rpAdd(P,ex,o.res==='win'?8:3);lines.push(rpTxt(r,ex))}
+ if(o.kind==='tour'&&o.tourPrize!=null&&P.tour&&P.tour.done){const T=P.tour,pl=T.place,bon=pl===1?60:pl===2?35:pl===3?20:5;
+  for(const e of [...new Set(T.def.ex)]){const r=rpAdd(P,e,bon);lines.push('Torneo: '+rpTxt(r,e))}
+  const tw=T.def.id.startsWith('sem')?'sem':T.def.id;const t=pl===1?TITLES.find(x=>x.tw===tw):pl===2?TITLES.find(x=>x.tw==='final'):null;
+  if(t){const nw=!P.owned.title.includes(t.id);titleGive(P,t.id);lines.push((nw?'Nuevo título: ':'Título: ')+'«'+t.id+'» (equipado)')}}
+ return lines}
+
+// ---------- relevo en vivo: MQTT sobre WebSocket, mensajes cifrados (AES-GCM) ----------
+const LV_BROKERS=window.__ACF_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081','wss://mqtt.eclipseprojects.io:443/mqtt'];
+const tEnc=new TextEncoder(),tDec=new TextDecoder();
+const mqStr=s=>{const b=tEnc.encode(s);return [b.length>>8,b.length&255,...b]};
+const mqLen=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o};
+const mqPkt=(h,body)=>new Uint8Array([h,...mqLen(body.length),...body]);
+class MQ{constructor(url,topic,onMsg,onSt){Object.assign(this,{url,topic,onMsg,onSt,ok:false,on:true,buf:new Uint8Array(0),pid:1,t0:0,ms:null});this.open()}
+ open(){if(!this.on)return;let ws;try{ws=this.ws=new WebSocket(this.url,['mqtt'])}catch(e){return this.retry()}ws.binaryType='arraybuffer';this.t0=performance.now();
+  ws.onopen=()=>{ws.send(mqPkt(0x10,[...mqStr('MQTT'),4,2,0,40,...mqStr('acf'+Math.random().toString(36).slice(2,12))]))};
+  ws.onmessage=e=>{if(e.data instanceof ArrayBuffer)this.feed(new Uint8Array(e.data))};ws.onerror=()=>{};
+  ws.onclose=()=>{const was=this.ok;this.ok=false;clearInterval(this.pt);if(was)this.onSt&&this.onSt();this.retry()}}
+ retry(){if(this.on){clearTimeout(this.rt);this.rt=setTimeout(()=>this.open(),2500+Math.random()*2500)}}
+ feed(d){let b=new Uint8Array(this.buf.length+d.length);b.set(this.buf);b.set(d,this.buf.length);
+  for(;;){if(b.length<2)break;let i=1,m=1,rl=0,c,inc=false;do{if(i>=b.length){inc=true;break}c=b[i++];rl+=(c&127)*m;m*=128}while(c&128);if(inc||b.length<i+rl)break;
+   const t=b[0]>>4,fl=b[0]&15,p=b.slice(i,i+rl);b=b.subarray(i+rl);try{this.pkt(t,fl,p)}catch(e){}}
+  this.buf=b.slice()}
+ pkt(t,fl,p){if(t===2){if(p[1]!==0)return;this.ok=true;this.ms=Math.round(performance.now()-this.t0);this.ws.send(mqPkt(0x82,[0,(this.pid++)&255,...mqStr(this.topic),0]));
+   clearInterval(this.pt);this.pt=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]))}catch(e){}},20000);this.onSt&&this.onSt()}
+  else if(t===3){const tl=(p[0]<<8)|p[1];let o=2+tl;if((fl>>1)&3)o+=2;this.onMsg(p.subarray(o))}}
+ pub(bytes){if(!this.ok)return;try{this.ws.send(mqPkt(0x30,[...mqStr(this.topic),...bytes]))}catch(e){}}
+ close(){this.on=false;clearTimeout(this.rt);clearInterval(this.pt);try{if(this.ok)this.ws.send(new Uint8Array([0xE0,0]));this.ws.close()}catch(e){}}}
+const LV={room:null,mq:[],key:null,seen:new Set(),seq:0,beat:0,tick:0,said:0,lead:0};
+const RC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const codeNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const codeFmt=c=>c.slice(0,4)+'-'+c.slice(4);
+async function lvKeys(code){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',tEnc.encode('acf-room:'+code)));
+ const kb=await crypto.subtle.digest('SHA-256',tEnc.encode('acf-key:'+code));
+ return{topic:'acf1/'+Array.from(h.slice(0,12),b=>b.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['encrypt','decrypt'])}}
+async function lvConnect(code){lvDisc();const {topic,key}=await lvKeys(code);LV.key=key;LV.seen=new Set();LV.mq=LV_BROKERS.map(u=>new MQ(u,topic,b=>lvRecv(b),()=>{lvUi();if(LV.room)lvHi()}))}
+function lvDisc(){for(const m of LV.mq)m.close();LV.mq=[];LV.key=null}
+const lvLinks=()=>LV.mq.filter(m=>m.ok).length;
+async function lvSend(o){const P=cur();if(!LV.key||!P)return;o.id=P.fid+'.'+Date.now().toString(36)+'.'+(++LV.seq);o.f=P.fid;o.rd=LV.room?LV.room.rd:0;LV.seen.add(o.id);
+ const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},LV.key,tEnc.encode(JSON.stringify(o))));
+ const b=new Uint8Array(12+ct.length);b.set(iv);b.set(ct,12);for(const m of LV.mq)m.pub(b)}
+async function lvRecv(b){if(!LV.key||b.length<29)return;try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},LV.key,b.subarray(12));const o=JSON.parse(tDec.decode(pt));
+ if(!o||!o.id||LV.seen.has(o.id))return;LV.seen.add(o.id);if(LV.seen.size>4000)LV.seen=new Set([...LV.seen].slice(-2000));lvOn(o)}catch(e){}}
+
+// ---------- sala ----------
+function lvMe(){const P=cur(),R=LV.room;return{n:sStr(P.name,18),u:P.u||'',a:P.av,b:P.avBg,fr:P.frame,k:P.cc,e:R&&R.ex?eloOf(P,R.ex):800,r:R&&R.ex?P.rank[R.ex].rp:0,m:pStats(P).media}}
+function lvHi(){const R=LV.room;if(!R)return;lvSend({t:'hi',...lvMe(),st:R.st,rdy:R.ready,sc:R.score,host:R.host,ex:R.ex,dur:R.dur,exp:R.exp})}
+function lvNew(ex,inv){const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>RC[b%32]).join('');
+ LV.room={code,ex,dur:chDur(ex),host:true,exp:Date.now()+30*60e3,st:'lobby',ready:false,opp:null,score:0,rd:1,inv:inv||null};lvStart()}
+function lvJoin(code,info){code=codeNorm(code);if(code.length!==8){toast('El código de sala tiene 8 letras');return}if(LV.room&&LV.room.code===code){openSheet(lobHTML());return}
+ info=info||{};LV.room={code,ex:EXK.includes(info.ex)?info.ex:null,dur:info.ex?chDur(info.ex):null,host:false,exp:+info.x||null,st:'lobby',ready:false,opp:null,score:0,rd:1,hostName:sStr(info.n,18)};lvStart()}
+function lvStart(){lvConnect(LV.room.code);clearInterval(LV.beat);LV.beat=setInterval(lvHi,2500);clearInterval(LV.tick);LV.tick=setInterval(lvTickF,1000);setTimeout(lvHi,600);closeSheet();openSheet(lobHTML())}
+function lvLeave(silent){if(LV.room)lvSend({t:'bye'});setTimeout(lvDisc,300);clearInterval(LV.beat);clearInterval(LV.tick);LV.room=null;if(!silent)closeSheet()}
+function lvOn(o){const R=LV.room,P=cur();if(!R||!P||o.f===P.fid)return;
+ if(R.opp&&R.opp.fid!==o.f){if(o.t==='hi'&&R.host&&Date.now()-R.opp.last>20000){}else return}
+ const fresh=!R.opp||R.opp.fid!==o.f;
+ if(!R.opp||fresh)R.opp={fid:o.f,score:0,ready:false,last:Date.now()};const O=R.opp;O.last=Date.now();
+ if(o.t==='hi'){Object.assign(O,{n:sStr(o.n,18)||'Rival',u:normU(o.u),a:AVM[o.a]?o.a:'pesa',b:/^#[0-9a-f]{6}$/i.test(o.b||'')?o.b:'',fr:FRAMES.find(f=>f.id===o.fr)?o.fr:'none',k:/^[A-Z]{2}$/.test(o.k||'')?o.k:'',e:sInt(o.e,100,4000),r:sInt(o.r,0,9999),m:sInt(o.m,40,99),st:String(o.st||''),gone:false});
+  if(o.rd===R.rd){O.ready=!!o.rdy;if(R.st==='run'||R.st==='count')lvOpScore(sInt(o.sc,0,9999))}
+  if(!R.host&&o.host&&EXK.includes(o.ex)){if(!R.ex){R.ex=o.ex;R.dur=chDur(o.ex)}R.exp=+o.exp||R.exp}
+  if(fresh){toast(O.n+' entró a la sala');SFX.pop();lvHi()}}
+ else if(o.rd!==R.rd&&['rdy','go','sc','end'].includes(o.t))return;
+ else if(o.t==='rdy')O.ready=!!o.v;
+ else if(o.t==='go'){if(!R.host&&R.st==='ready'&&M&&M.state==='check')lvGo()}
+ else if(o.t==='sc')lvOpScore(sInt(o.n,0,9999));
+ else if(o.t==='end'){O.end={n:sInt(o.n,0,9999),ver:!!o.ver,give:!!o.give,ann:!!o.ann};lvOpScore(O.end.n);if(R.myEnd)lvResolve()}
+ else if(o.t==='emo'){if(M&&M.cfg&&M.cfg.live)lvBub(String(o.v||'').slice(0,4))}
+ else if(o.t==='rm'){O.rm=true;if(R.rmMe)lvRematch()}
+ else if(o.t==='bye'){O.gone=true;toast(O.n+' salió de la sala')}
+ lvUi()}
+function lvOpScore(n){const R=LV.room;if(!R||!R.opp)return;R.opp.score=Math.max(R.opp.score||0,n);if(M&&M.ghost&&M.ghost.live){M.ghost.score=R.opp.score;M.ghost.final=R.opp.score;M.oppMax=Math.max(M.oppMax||0,R.opp.score)}lvLead()}
+function lvLead(){const R=LV.room;if(!R||R.st!=='run'||!R.opp)return;const d=R.score-R.opp.score,s=d>0?1:d<0?-1:0;if(s!==LV.lead&&s!==0&&performance.now()-LV.said>3500){LV.said=performance.now();say(s>0?'¡Vas ganando!':R.opp.n+' va ganando')}if(s!==0)LV.lead=s}
+function lvTickF(){const R=LV.room;if(!R)return;if(R.opp&&!R.opp.gone&&Date.now()-R.opp.last>15000&&R.opp.st!=='gone'){R.opp.st='gone';if(R.st==='run')toast('Se perdió la conexión con '+R.opp.n)}
+ if(R.host&&R.st==='ready'&&R.opp&&R.opp.ready&&!R.goSent&&M&&M.state==='check'){R.goSent=true;lvSend({t:'go'});lvGo()}
+ if(!['count','run','done'].includes(R.st)&&R.exp&&Date.now()>R.exp){toast('La sala se cerró por tiempo');lvLeave(!$('#lob'))}
+ lvUi()}
+function lvUi(){if($('#lob')&&!$('#sheet').hidden)reSheet(lobHTML());if($('#lvRes')&&LV.room&&LV.room.res)lvResUi();if(M&&M.state==='check'&&M.cfg&&M.cfg.live)lvCheckUi()}
+const lvInvLink=()=>{const R=LV.room,P=cur();return linkOf(mkCode('AFV',{r:R.code,ex:R.ex,n:P.name,x:R.exp}))};
+async function lvInvite(){const R=LV.room;if(!R)return;await shareTxt('¡Batalla en vivo en AllcomFit! '+EX[R.ex].n+' '+R.dur+' s con cámara. Abre el enlace (o usa el código '+codeFmt(R.code)+' en Amigos):',lvInvLink())}
+function oppAv(O){return{av:O.a,avBg:O.b,frame:O.fr,name:O.n}}
+function lobHTML(){const R=LV.room,P=cur();if(!R)return shHd('Batalla en vivo')+'<div class="card empty">La sala se cerró.</div>';const O=R.opp,links=lvLinks(),left=R.exp?Math.max(0,R.exp-Date.now()):null;
+ const meC=`<div class="lvp">${avatar(P,64)}<b>${esc(P.name)}</b><small>Elo ${R.ex?eloOf(P,R.ex):eloAll(P)}</small><span class="tagp ${R.ready?'ok':''}">${R.ready?'Listo':'Preparando'}</span></div>`;
+ const opC=O&&!O.gone?`<div class="lvp">${avatar(oppAv(O),64)}<b>${esc(O.n)}</b><small>Elo ${O.e||800}</small><span class="tagp ${O.ready?'ok':''}">${O.st==='gone'?'Sin conexión':O.ready?'Listo':'En la sala'}</span></div>`:`<div class="lvp wait"><span class="spin sm"></span><b>${R.host?'Esperando rival':'Buscando a '+esc(R.hostName||'tu rival')}</b><small>${R.host?'Invítalo con el enlace':'Conectando…'}</small></div>`;
+ const d=O&&!O.gone?duelOf(P,O.fid):null;
+ return shHd('Batalla en vivo')+`<div id="lob"></div><div class="card" style="text-align:center;margin-bottom:12px"><b>${R.ex?esc(EX[R.ex].n)+' · '+R.dur+' s':'Esperando datos de la sala…'}</b><br><small class="mut">Sala ${codeFmt(R.code)} · ${links?'🟢 conectado':'🔴 conectando…'}${left!=null?' · se cierra en '+fmtT(left/1000):''}</small></div>
+ <div class="vs lvvs">${meC}<span class="vsx num">VS</span>${opC}</div>${d&&(d.w+d.l+d.d)?`<p class="mut" style="text-align:center;margin:0 0 10px">Duelos contra ${esc(O.n)}: ${d.w}V ${d.l}D${d.d?' '+d.d+'E':''}</p>`:''}
+ <ol class="steps"><li>Los dos entran a la sala.</li><li>Cada uno toca <b>Preparar cámara</b> y se pone en posición.</li><li>Cuando los dos tocan <b>¡Estoy listo!</b>, empieza la cuenta atrás.</li><li>Ves el marcador de los dos en vivo. Gana quien haga más.</li></ol>
+ <div style="display:grid;gap:10px">${R.ex?`<button class="btn" data-act="lv-cam">Preparar cámara</button>`:''}${R.host?`<button class="btn2" data-act="lv-inv">Invitar por WhatsApp</button><button class="btn2" data-act="lv-copy">Copiar código ${codeFmt(R.code)}</button>`:''}<button class="btn2" data-act="lv-leave" style="color:var(--bad)">Salir de la sala</button></div>
+ <p class="mut" style="font-size:13px">La conexión usa servidores públicos gratuitos con los mensajes cifrados: solo viaja tu nombre, tu avatar y tu marcador. Si no conecta, revisa tu internet o prueben un reto por turnos.</p>`}
+function lvCam(){const R=LV.room;if(!R||!R.ex)return;const O=R.opp;closeSheet();R.st='check';R.ready=false;R.goSent=false;R.score=0;R.myEnd=null;R.res=null;if(R.opp){R.opp.score=0;R.opp.end=null;R.opp.rm=false}R.rmMe=false;LV.lead=0;
+ openMatch({kind:'train',ex:R.ex,dur:R.dur,ghostOn:false,comp:true,label:'Batalla en vivo',live:true,ghost:{live:1,score:0,final:0},who:O?oppAv(O):{name:'Rival',av:'pesa'}});lvHi()}
+function lvCheckUi(){const R=LV.room,ck=$('#mChk');if(!R||!ck)return;const O=R.opp;let el=$('#ckOpp');if(!el){el=document.createElement('span');el.id='ckOpp';el.className='ckopp';ck.insertBefore(el,ck.querySelector('button'))}
+ el.innerHTML=O&&!O.gone?`${avatar(oppAv(O),26)} <strong>${esc(O.n)}</strong>: ${O.ready?'¡listo!':O.st==='check'||O.st==='ready'?'preparando la cámara':'en la sala'}`:'Tu rival aún no está en la sala';
+ const b=ck.querySelector('[data-act=m-start]');if(b){b.textContent=R.ready?(O&&O.ready?'¡Empezando!':'Esperando a '+(O?O.n:'tu rival')+'…'):'¡Estoy listo!';b.disabled=R.ready}}
+function lvGo(){const R=LV.room;if(!R||!M||M.state!=='check')return;R.st='count';startRun();setTimeout(()=>{if(LV.room&&LV.room.st==='count')LV.room.st='run'},5000)}
+function lvBub(t){if(!M)return;const e=$('#mBub');$('#mBubAv').innerHTML=avatar(M.who||{av:'pesa'},30);e.querySelector('p').textContent=t;e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');SFX.pop();clearTimeout(M.bubTo);M.bubTo=setTimeout(()=>{e.hidden=true},2200)}
+// fin de la batalla
+function lvAfter(o){const R=LV.room;if(!R)return null;R.st='done';R.score=o.score;R.myEnd={n:o.score,ver:!!o.ver,give:!!o.giveUp,ann:false};lvSend({t:'end',...R.myEnd});
+ clearTimeout(R.rt);R.rt=setTimeout(()=>lvResolve(true),9000);if(R.opp&&R.opp.end)setTimeout(lvResolve,50);return true}
+function lvResolve(timeout){const R=LV.room,P=cur();if(!R||!R.myEnd||R.res)return;clearTimeout(R.rt);const O=R.opp||{n:'Rival',score:0,e:800};const me=R.myEnd,op=O.end||{n:O.score||0,ver:true,give:false,ann:false,lost:true};
+ let res=me.give?'loss':op.give||op.ann?'win':me.n>op.n?'win':me.n<op.n?'loss':'draw';if(me.ann)res='loss';
+ const ex=R.ex,lines=[];const e=eloUpd(P,ex,O.e||800,res),r=rpAdd(P,ex,res==='win'?25+Math.min(10,me.n-op.n):res==='draw'?6:-8);
+ P.soc.duelP=(P.soc.duelP||0)+1;if(res==='win'){P.soc.duelW=(P.soc.duelW||0)+1;P.coins+=30}else P.coins+=res==='draw'?12:5;if(O.fid)duelRec(P,O.fid,res);
+ const H=P.hist[0];if(H&&H.ex===ex){H.k='duel';H.r=res;H.o=op.n;H.on=O.n}
+ R.res={res,me:me.n,op:op.n,lines:[rpTxt(r,ex),eloTxt(e),(res==='win'?'+30':res==='draw'?'+12':'+5')+' monedas'],note:op.lost?(timeout?'No llegó el resultado final de '+O.n+': uso su último marcador.':''):op.give?O.n+' se rindió.':op.ann?'La serie de '+O.n+' fue anulada.':''};
+ achNow(P);save(true);lvResUi();if(res==='win'){SFX.win();celebrate(P.celeb)}else if(res==='loss')SFX.lose()}
+function lvResUi(){const box=$('#lvRes'),R=LV.room;if(!box||!R)return;const x=R.res;
+ if(!x){box.innerHTML=`<div class="spin sm"></div><b>Esperando el marcador final de ${esc(R.opp?R.opp.n:'tu rival')}…</b>`;return}
+ const O=R.opp||{n:'Rival'};box.innerHTML=`<h2 class="${x.res==='win'?'w':x.res==='loss'?'l':''}" style="margin:0">${x.res==='win'?'¡Ganaste la batalla!':x.res==='loss'?'Ganó '+esc(O.n):'¡Empate!'}</h2>
+ <div class="sc2"><div>${avatar(cur(),48)}<b>${x.me}</b><small>Tú</small></div><span class="vsx num">VS</span><div>${avatar(oppAv(O),48)}<b>${x.op}</b><small>${esc(O.n)}</small></div></div>
+ ${x.note?`<p class="mut" style="margin:4px 0">${esc(x.note)}</p>`:''}<p style="margin:6px 0;font-weight:700">${x.lines.map(esc).join('<br>')}</p>
+ <div class="row" style="gap:8px;justify-content:center"><button class="btn sm" data-act="lv-rm" ${R.rmMe?'disabled':''}>${R.rmMe?(O.rm?'¡Vamos!':'Esperando a '+esc(O.n)+'…'):O.rm?esc(O.n)+' quiere revancha: ¡acepta!':'Revancha'}</button><button class="btn2 sm" data-act="lv-leave2">Salir de la sala</button></div>`}
+function lvRematch(){const R=LV.room;if(!R||!R.rmMe||!R.opp||!R.opp.rm)return;R.rd++;R.rmMe=false;R.opp.rm=false;R.opp.ready=false;R.opp.end=null;R.opp.score=0;R.st='lobby';R.res=null;R.myEnd=null;closeMatch();toast('¡Revancha!');lvCam()}
+// diagnóstico de conexión (Ajustes)
+async function lvTest(){const box=$('#lvTest');if(!box)return;box.innerHTML='<div class="spin sm"></div>';const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>RC[b%32]).join('');const {topic}=await lvKeys(code);
+ const res=await Promise.all(LV_BROKERS.map(u=>new Promise(r=>{const pay=crypto.getRandomValues(new Uint8Array(16));let t1=0;const m=new MQ(u,topic,b=>{if(b.length===16&&b.every((v,i)=>v===pay[i])){m.close();r({u,ok:1,ms:Math.round(performance.now()-t1)})}},()=>{if(m.ok&&!t1){setTimeout(()=>{t1=performance.now();m.pub(pay)},300)}});setTimeout(()=>{m.close();r({u,ok:0})},9000)})));
+ const ok=res.filter(x=>x.ok).length;box.innerHTML=`<p style="margin:0 0 6px;font-weight:700">${ok?'✓ Las batallas en vivo pueden conectar ('+ok+' de '+res.length+' servidores).':'✗ No pude conectar con ningún servidor. Revisa tu internet o prueba con otra red.'}</p>`+res.map(x=>`<small class="mut" style="display:block">${x.ok?'🟢':'🔴'} ${esc(x.u.replace(/^wss?:\/\//,'').split(/[:/]/)[0])}${x.ok?' · '+x.ms+' ms':''}</small>`).join('')}
+
+// ---------- enganches con la partida ----------
+{const _r=runAt;runAt=(run,rel)=>run&&run.live?(rel<0?0:run.score||0):_r(run,rel)}
+{const _s=scoreEv;scoreEv=ev=>{_s(ev);const R=LV.room;if(ev==='rep'&&R&&M&&M.cfg&&M.cfg.live&&M.counter){R.score=M.counter.score();lvSend({t:'sc',n:R.score});lvLead()}}}
+{const _p=renderPrep;renderPrep=(...a)=>{_p(...a);if(!M||!M.cfg||!M.cfg.live)return;const e=$('#mPrep');if(!e)return;e.querySelectorAll('[data-act=m-motion],[data-act=m-manual],details.alt').forEach(x=>{const n=x.nextElementSibling;if(x.dataset&&x.dataset.act&&n&&n.classList.contains('note'))n.remove();x.remove()});
+ const h=e.querySelector('h2');if(h&&!e.querySelector('.lvnote')){const p=document.createElement('p');p.className='note lvnote';p.innerHTML='<b>Batalla en vivo:</b> se juega con la cámara en vivo. Cuando los dos estén listos, empieza la cuenta atrás.';h.after(p)}}}
+{const _u=updCheck;updCheck=(tc,res)=>{_u(tc,res);if(M&&M.cfg&&M.cfg.live)lvCheckUi()}}
+{const _c=renderCtl;renderCtl=()=>{_c();if(M&&M.cfg&&M.cfg.live&&(M.state==='run'||M.state==='countdown')){const b=$('#mCtl [data-act=m-end]');if(b)b.textContent='Rendirse';$('#mCtl').insertAdjacentHTML('afterbegin',`<div class="emo">${['💪','🔥','😂','👏','😱'].map(x=>`<button data-act="lv-emo" data-arg="${x}" aria-label="Reacción ${x}">${x}</button>`).join('')}</div>`)}}}
+{const _a=showAnnul;showAnnul=why=>{_a(why);const R=LV.room;if(M&&M.cfg&&M.cfg.live&&R){R.st='done';R.myEnd={n:0,ver:false,give:false,ann:true};lvSend({t:'end',...R.myEnd});const e=$('#mPrep .res');if(e)e.insertAdjacentHTML('beforeend','<p class="mut">La batalla cuenta como derrota. Pueden pedir revancha desde la sala.</p>');setTimeout(lvResolve,100)}}}
+Object.assign(A,{
+ 'lv-new':ex=>{if(!EXK.includes(ex))return;lvNew(ex)},
+ 'lv-newf':arg=>{const [fid,ex]=arg.split('|');lvNew(ex,fid);setTimeout(lvInvite,400)},
+ 'lv-join':()=>{const c=codeNorm(val('lvCode'));if(c.length!==8){toast('Escribe el código de 8 letras');return}lvJoin(c)},
+ 'lv-open':()=>{if(LV.room)openSheet(lobHTML())},
+ 'lv-cam':()=>lvCam(),'lv-inv':()=>lvInvite(),'lv-copy':()=>{const c=codeFmt(LV.room.code);try{navigator.clipboard.writeText(c).then(()=>toast('Código '+c+' copiado'))}catch(e){toast(c)}},
+ 'lv-leave':async()=>{if(LV.room&&LV.room.opp&&!await ask('¿Salir de la sala?','Salir'))return;lvLeave()},
+ 'lv-leave2':()=>{lvLeave(true);closeMatch();render()},
+ 'lv-emo':x=>{lvSend({t:'emo',v:x});const b=document.querySelector(`[data-act="lv-emo"][data-arg="${x}"]`);if(b){b.classList.add('sent');setTimeout(()=>b.classList.remove('sent'),400)}},
+ 'lv-rm':()=>{const R=LV.room;if(!R)return;R.rmMe=true;lvSend({t:'rm'});lvResUi();if(R.opp&&R.opp.rm)lvRematch()},
+ 'lv-test':()=>lvTest()});
+{const _st=A['m-start'];A['m-start']=()=>{const R=LV.room;if(M&&M.cfg&&M.cfg.live&&R){if(R.ready)return;R.ready=true;R.st='ready';lvSend({t:'rdy',v:true});lvHi();lvCheckUi();say('¡Listo! Esperando a tu rival');return}_st()}}
+{const _e=A['m-end'];A['m-end']=async()=>{if(M&&M.cfg&&M.cfg.live&&(M.state==='run'||M.state==='countdown')){if(await ask('¿Rendirte? Pierdes la batalla.','Rendirme'))finishMatch(true);return}_e()}}
+{const _q=A['m-quit'];A['m-quit']=async()=>{if(M&&M.cfg&&M.cfg.live){if(M.state==='run'||M.state==='countdown'){if(await ask('¿Salir? Pierdes la batalla.','Salir'))finishMatch(true);return}if(LV.room&&M.state!=='done'){LV.room.ready=false;LV.room.st='lobby';lvSend({t:'rdy',v:false});closeMatch();render();openSheet(lobHTML());return}}_q()}}
+{const _rc=A['r-close'];A['r-close']=()=>{if(M&&M.cfg&&M.cfg.live&&LV.room){closeMatch();render();openSheet(lobHTML());return}_rc()}}
+{const _rk=rankCard;rankCard=(P,e)=>_rk(P,e).replace('</small><div class="bar">',' · Elo '+eloOf(P,e)+'</small><div class="bar">')}
+{const _vc=vCompete;vCompete=P=>{let i=0;return _vc(P).replace(/ s por partida<\/small>/g,()=>' s por partida · Elo '+eloOf(P,EXK[i++])+'</small>').replace('<h2 class="t">Clasificatorias<small>Temporada Beta</small></h2>','<h2 class="t">Clasificatorias<small>Temporada Beta</small></h2><p class="mut" style="font-size:14px;margin:-4px 0 10px">Tu Elo sube o baja en cada partida según la fuerza del rival. Las batallas en vivo, los retos, los amistosos y los torneos también te dan rango.</p>')}}
+{const _vt=vTour;vTour=P=>_vt(P).replace('<h2 class="t">Torneos</h2>','<h2 class="t">Torneos</h2><p class="mut" style="font-size:14px;margin:-4px 0 10px">El campeón gana un título exclusivo y todos suben de rango según hasta dónde lleguen (campeón +60 PR, finalista +35, semifinal +20).</p>')}
+window.__lv={LV,lvNew,lvJoin,lvTest,codeFmt,eloOf,eloAll};
 
 window.__soc={SO,handleCode,rdCode,mkCode,cardOf,sanCard,pwCheck,planDay,chestReady,todayT,get ST(){return ST},get A(){return A},cur,save};
 // ================= arranque =================

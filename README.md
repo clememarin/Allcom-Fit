@@ -16,7 +16,9 @@ Funciona sin conexión después de abrirla una vez. El progreso se guarda en el 
 - **Cuentas en el teléfono:** cada persona entra con usuario y contraseña (sin correo). La contraseña se guarda cifrada con PBKDF2. Puede haber varias cuentas en un teléfono.
 - **Administrador:** la primera cuenta con contraseña administra las demás: cambiar contraseñas, eliminar cuentas y copiar todas las cuentas a otro teléfono.
 - **Amigos:** cada cuenta tiene una tarjeta de amigo que se comparte por enlace; las cuentas del mismo teléfono se agregan directamente.
-- **Retos:** haces una serie verificada y mandas el reto por enlace; tu amigo juega contra tu marca y te devuelve su resultado.
+- **Batallas en vivo:** dos teléfonos con la cámara en vivo a la vez. Se crea una sala (código de 8 letras o enlace), los dos tocan «¡Estoy listo!» y empieza la cuenta atrás sincronizada, con el marcador de los dos en directo, reacciones y revancha. Los mensajes viajan cifrados (AES-GCM) por servidores MQTT públicos gratuitos (EMQX, HiveMQ, Mosquitto y Eclipse, todos a la vez).
+- **Retos por turnos:** haces una serie verificada y mandas el reto por enlace; tu amigo juega contra tu marca y te devuelve su resultado.
+- **Elo y rango:** cada ejercicio tiene su Elo. Clasificatorias, amistosos, torneos, batallas y retos lo cambian y dan puntos de rango. Los torneos dan títulos exclusivos al campeón y al finalista.
 - **Extras:** planes de entrenamiento, racha diaria con protector, cofre diario, más logros, foto de perfil, colores de la app y vitrina de logros.
 
 ## Sensores

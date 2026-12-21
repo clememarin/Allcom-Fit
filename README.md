@@ -11,4 +11,10 @@ App de fitness competitiva: lagartijas, abdominales y plancha contadas por la c�
 
 Funciona sin conexión después de abrirla una vez. El progreso se guarda en el teléfono; usa el código de copia de seguridad (Ajustes) para pasarlo a otro dispositivo.
 
-Modelo de pose: MoveNet SinglePose Lightning (Google, Apache-2.0), ejecutado con TensorFlow.js.
+## Sensores
+
+- **Cámara en vivo:** MediaPipe Pose Landmarker (Google, Apache-2.0), 33 puntos del cuerpo en 3D. Cuenta de frente o de lado, con umbrales que se adaptan a cada persona.
+- **Sensor de movimiento:** el acelerómetro del teléfono (en la espalda para flexiones y plancha, en el pecho para abdominales). No necesita cámara.
+- **Vídeo:** analiza un vídeo grabado fotograma a fotograma.
+
+Archivos del sensor en `mp/`: `@mediapipe/tasks-vision` 0.10.35 y los modelos `pose_landmarker_full` y `pose_landmarker_lite`.

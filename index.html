@@ -319,6 +319,20 @@ input,select,textarea{font:16px Barlow,system-ui,sans-serif;color:var(--ink);bac
 .chal span{font-size:14px;opacity:.85}
 .vok{color:#14d27a;font-weight:800;margin:6px 0}
 .fair{margin:0;padding-left:20px;display:grid;gap:8px}
+.chk{position:absolute;left:10px;right:10px;bottom:10px;background:#0b0d24e6;border:1px solid #ffffff2a;border-radius:16px;padding:12px;display:grid;gap:6px}
+.chk[hidden]{display:none}
+.chk b{font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.chk b.ok{color:#14d27a}
+.chk span{font-size:14px;opacity:.9}
+.dbg{position:absolute;right:30px;bottom:8px;font:600 11px Barlow,sans-serif;opacity:.6;z-index:2}
+.m-count,.m-msg,.m-meter,.bub{z-index:2}
+.mo{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#2b39f0 0,#0b0d24 70%)}
+.mo[hidden]{display:none}
+.mo svg{width:120px;height:80px;stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;margin:0 auto}
+.mo svg .ph{fill:#ff5a36;stroke:none}
+.mo p{margin:8px auto 0;max-width:24em;font-weight:600;opacity:.9}
+details.alt{margin-top:12px;border:1px solid #ffffff2a;border-radius:14px;padding:10px 12px}
+details.alt summary{font-weight:700;cursor:pointer;min-height:32px}
 .m-prep .warn{background:#ff5a3626;border:1px solid #ff5a36;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
 .ld{margin-top:12px;font-size:14px}
 .ld .bar{margin-top:6px}
@@ -352,7 +366,10 @@ input,select,textarea{font:16px Barlow,system-ui,sans-serif;color:var(--ink);bac
   <div class="bub" id="mBub" hidden><span id="mBubAv"></span><p></p></div>
   <div class="m-count num" id="mCount" hidden>0</div>
   <div class="m-meter" id="mMeterW" hidden><i id="mMeter"></i></div>
+  <div class="mo" id="mMo" hidden></div>
   <div class="m-cd num" id="mCd"></div>
+  <div class="chk" id="mChk" hidden></div>
+  <div class="dbg" id="mDbg"></div>
   <div class="m-prep" id="mPrep"></div>
  </div>
  <div class="m-race" id="mRace"></div>
@@ -469,11 +486,6 @@ const CELEBS=[{id:'confeti',n:'Confeti',p:0},{id:'chispas',n:'Chispas',p:0,lvl:9
 const TITLES=[{id:'Novato',p:0},{id:'Constante',p:0},{id:'Máquina',p:200},{id:'Core de acero',p:250},{id:'Rey de la plancha',p:300},{id:'Reina de la plancha',p:300},{id:'Brazos de hierro',p:300},{id:'Veterano',p:0,lvl:10},{id:'Imbatible',p:0,lvl:25},{id:'Leyenda',p:800},{id:'Imparable',p:0,req:'str5'},{id:'Campeón',p:0,req:'champ'},{id:'Disciplinado',p:0,req:'day7'},{id:'Olímpico',p:0,req:'oli'}].map(t=>({...t,n:t.id}));
 const CATS={av:{n:'Avatares',L:AVL},card:{n:'Cartas',L:CARDS},frame:{n:'Marcos',L:FRAMES},ban:{n:'Fondos',L:BANS},celeb:{n:'Celebraciones',L:CELEBS},title:{n:'Títulos',L:TITLES}};
 const CATN={av:'Avatar',card:'Carta',frame:'Marco',ban:'Fondo',celeb:'Celebración',title:'Título'};
-const SENS={
- relajada:{n:'Relajada',pu:{d:118,u:138,tilt:65},su:{u:108,d:116},pl:{line:140,tilt:52}},
- normal:{n:'Normal',pu:{d:108,u:145,tilt:55},su:{u:96,d:122},pl:{line:150,tilt:42}},
- estricta:{n:'Estricta',pu:{d:95,u:155,tilt:45},su:{u:82,d:130},pl:{line:160,tilt:32}}
-};
 const ACH=[
  {id:'first',n:'Primer paso',d:'Completa tu primera serie',rw:50,ck:P=>P.sessions>=1},
  {id:'all3',n:'Atleta completo',d:'Prueba los tres ejercicios',rw:80,ck:P=>EXK.every(e=>P.count[e]>0)},
@@ -609,7 +621,7 @@ function newProfile(name,av='pesa',avBg='',cc='CL',goal='Fuerza'){
   totals:{pushup:0,situp:0,plank:0},count:{pushup:0,situp:0,plank:0},sessions:0,pb:{pushup:{},situp:{},plank:{}},pbRun:{pushup:{},situp:{},plank:{}},
   hist:[],ach:{},daily:null,days:0,lastDay:null,bestDays:0,h2h:{},botAdj:{},lastOpp:null,revenge:false,vids:[],
   owned:{av:[],frame:[],ban:[],card:[],celeb:[],title:[]},tWon:0,tPlayed:0,trophies:[],tour:null,
-  set:{sound:true,voice:true,vib:true,chat:true,sens:'normal',cam:'user',speed:1,tr:{ex:'pushup',dur:60,ghost:true}}};
+  set:{sound:true,voice:true,vib:true,chat:true,dbg:false,sens:'normal',cam:'user',speed:1,tr:{ex:'pushup',dur:60,ghost:true}}};
 }
 function fixProfile(p){const d=newProfile(p.name);for(const k in d)if(p[k]===undefined)p[k]=d[k];
  if(!AVM[p.av])p.av=EMO[p.av]||'pesa';if(!/^#[0-9a-f]{6}$/i.test(p.avBg||''))p.avBg=AVM[p.av].bg;
@@ -719,85 +731,141 @@ function runAt(run,rel){if(!run||rel<0)return 0;if(run.hold!=null)return Math.fl
 function suggestRival(P){const ex=EXK[hashStr(todayKey())%3],rp=P.rank[ex].rp;const L=ROSTER.slice().sort((a,b)=>Math.abs(botRp(a,ex)-rp)-Math.abs(botRp(b,ex)-rp)).slice(0,6);return L[hashStr(todayKey()+P.id)%L.length]}
 function pickRival(ex,rp){const P=cur();const L=ROSTER.map(b=>({b,d:Math.abs(botRp(b,ex)-rp)+(P.lastOpp===b.id?500:0)})).sort((a,b)=>a.d-b.d).slice(0,6);return pick(L).b}
 
-// ================= sensor de pose (MoveNet) =================
-const MODEL_BYTES=6358240;
-const EDGES=[[5,7],[7,9],[6,8],[8,10],[5,6],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
-function loadScript(urls){return new Promise((res,rej)=>{if(window.tf)return res();let i=0;const next=()=>{if(i>=urls.length)return rej(new Error('No se pudo cargar TensorFlow.js'));const s=document.createElement('script');s.src=urls[i++];s.onload=()=>res();s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};next()})}
-const Pose={model:null,loading:null,crop:null,cv:null,cx:null,prog:0,ptxt:'',err:null,
- load(){if(this.model)return Promise.resolve();if(this.loading)return this.loading;this.err=null;
-  const P=(p,t)=>{this.prog=p;this.ptxt=t;updLoad()};
-  this.loading=(async()=>{
-   P(.03,'Cargando motor de IA…');
-   await loadScript(['tf.min.js','https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js','https://cdnjs.cloudflare.com/ajax/libs/tensorflow/4.22.0/tf.min.js','https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.min.js']);
-   P(.12,'Descargando sensor de movimiento…');
-   const res=await fetch('movenet.json');if(!res.ok)throw new Error('No se pudo descargar el sensor ('+res.status+')');
-   let text;const rd=res.body&&res.body.getReader?res.body.getReader():null;
-   if(rd){const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;P(.12+.72*Math.min(1,got/MODEL_BYTES),'Descargando sensor… '+(got/1048576).toFixed(1)+' de '+(MODEL_BYTES/1048576).toFixed(1)+' MB')}
-    const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}text=new TextDecoder().decode(all)}else text=await res.text();
-   const M=JSON.parse(text);const bin=atob(M.weights);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-   P(.9,'Preparando el sensor…');
-   let okb=false;try{okb=await tf.setBackend('webgl')}catch(e){}if(!okb)await tf.setBackend('cpu');await tf.ready();
-   this.model=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:M.modelTopology,weightSpecs:M.weightSpecs,weightData:u.buffer,format:M.format,generatedBy:M.generatedBy,convertedBy:M.convertedBy,signature:M.signature}));
-   const w=this.model.execute(tf.zeros([1,192,192,3],'int32'));await w.data();w.dispose();
-   P(1,'Sensor listo ('+(tf.getBackend()==='webgl'?'GPU':'CPU')+')');
-  })();
-  this.loading.catch(e=>{this.loading=null;this.err=e.message||String(e);updLoad()});
-  return this.loading},
- reset(){this.crop=null},
- async detect(src,w,h){
-  const sc=Math.min(1,640/Math.max(w,h)),cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
-  if(!this.cv){this.cv=document.createElement('canvas');this.cx=this.cv.getContext('2d')}
-  if(this.cv.width!==cw||this.cv.height!==ch){this.cv.width=cw;this.cv.height=ch;this.crop=null}
-  this.cx.drawImage(src,0,0,cw,ch);const S=Math.max(cw,ch);
-  const r=this.crop||{x:(cw-S)/2,y:(ch-S)/2,s:S};
-  const out=tf.tidy(()=>{const t=tf.browser.fromPixels(this.cv).expandDims(0).toFloat();const c=tf.image.cropAndResize(t,[[r.y/ch,r.x/cw,(r.y+r.s)/ch,(r.x+r.s)/cw]],[0],[192,192],'bilinear',0);return this.model.execute(c.toInt())});
-  const d=await out.data();out.dispose();
-  const kp=[];for(let i=0;i<17;i++)kp.push({x:(r.x+d[i*3+1]*r.s)/sc,y:(r.y+d[i*3]*r.s)/sc,s:d[i*3+2]});
-  const g=kp.filter(p=>p.s>.3);
-  if(g.length<5)this.crop=null;else{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of g){x0=Math.min(x0,p.x*sc);y0=Math.min(y0,p.y*sc);x1=Math.max(x1,p.x*sc);y1=Math.max(y1,p.y*sc)}
-   const s=clamp(Math.max(x1-x0,y1-y0)*1.75,S*.35,S);this.crop={x:(x0+x1)/2-s/2,y:(y0+y1)/2-s/2,s}}
-  return kp}
+// ================= sensores: MediaPipe Pose 3D y sensor de movimiento =================
+// ===== AllcomFit sensor core: conteo con MediaPipe Pose (3D) y con sensor de movimiento =====
+// Landmarks: L[i] = [x_px, y_px, z, visibility] (imagen), W[i] = [x, y, z] (mundo, metros, y hacia abajo)
+const SENS = {
+ relajada:{n:'Relajada',pu:{down:125,up:130,amp:25,drop:.9},su:{up:100,rest:105,amp:25},pl:{line:140,tilt:40},mo:{amp:.05,ang:30}},
+ normal:{n:'Normal',pu:{down:115,up:135,amp:30,drop:.85},su:{up:90,rest:110,amp:30},pl:{line:150,tilt:50},mo:{amp:.07,ang:40}},
+ estricta:{n:'Estricta',pu:{down:100,up:145,amp:45,drop:.75},su:{up:75,rest:118,amp:40},pl:{line:160,tilt:60},mo:{amp:.1,ang:55}}
 };
-function updLoad(){const e=$('#mLoad');if(!e)return;
- if(Pose.err){e.innerHTML=`<div class="warn">No se pudo cargar el sensor: ${esc(Pose.err)}. Revisa tu conexión y vuelve a intentarlo.</div><button class="btn2 sm" data-act="m-reload" style="margin-top:8px">Reintentar</button>`;return}
- e.innerHTML=`<div>${esc(Pose.ptxt||'Sensor en espera')}</div><div class="bar"><i style="width:${Math.round(Pose.prog*100)}%"></i></div>`}
+const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len:a=>Math.hypot(a[0],a[1],a[2]),mid:(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]};
+function ang3(a,b,c){const u=V3.sub(a,b),v=V3.sub(c,b),d=V3.len(u)*V3.len(v);return d?Math.acos(Math.max(-1,Math.min(1,V3.dot(u,v)/d)))*180/Math.PI:180}
+const visOf=(L,i)=>L[i][3];
+// promedio de un ángulo en ambos lados, ponderado por visibilidad
+function sideAngle(L,W,tri,minV=.3){let s=0,w=0;for(const [a,b,c] of tri){const v=Math.min(visOf(L,a),visOf(L,b),visOf(L,c));if(v<minV)continue;s+=ang3(W[a],W[b],W[c])*v;w+=v}return w?s/w:null}
+// ángulo del torso respecto a la vertical (0 = de pie, 90 = horizontal)
+function torsoFromVertical(L,W){if(Math.max(visOf(L,23),visOf(L,24))<.25||Math.max(visOf(L,11),visOf(L,12))<.3)return null;const v=V3.sub(V3.mid(W[23],W[24]),V3.mid(W[11],W[12]));const n=V3.len(v);return n?Math.acos(Math.min(1,Math.abs(v[1])/n))*180/Math.PI:null}
+function bestSide(L,idx){let best=null,bv=-1;for(const side of idx){const v=Math.min(...side.map(i=>visOf(L,i)));if(v>bv){bv=v;best=side}}return{side:best,v:bv}}
 
-// ================= contador de repeticiones =================
-const MINS=.25;
-function ang(a,b,c){const x1=a.x-b.x,y1=a.y-b.y,x2=c.x-b.x,y2=c.y-b.y,d=Math.hypot(x1,y1)*Math.hypot(x2,y2);if(!d)return 180;return Math.acos(clamp((x1*x2+y1*y2)/d,-1,1))*180/Math.PI}
-const tilt=(a,b)=>Math.atan2(Math.abs(b.y-a.y),Math.abs(b.x-a.x))*180/Math.PI;
-function pickSide(kp,L,R){const sl=L.reduce((s,i)=>s+kp[i].s,0),sr=R.reduce((s,i)=>s+kp[i].s,0);return(sl>=sr?L:R).map(i=>kp[i])}
-class Counter{
- constructor(ex,sens){this.ex=ex;this.th=SENS[sens]||SENS.normal;this.count=0;this.phase='wait';this.armedAt=null;this.lastRep=-9;this.ema={};this.hold=0;this.okE=0;this.run=0;this.lastT=null;this.times=[];this.meter=0;this.msg='Colócate frente a la cámara';this.ok=false;this.lastSec=0}
+class PoseCounter{
+ constructor(ex,sens){this.ex=ex;this.th=SENS[sens]||SENS.normal;this.count=0;this.phase='wait';this.armedAt=null;this.lastRep=-9;this.ema={};this.hold=0;this.okE=0;this.run=0;this.lastT=null;this.times=[];this.meter=0;this.msg='Colócate frente a la cámara';this.ok=false;this.lastSec=0;this.seen=0;
+  this.hi=ex==='situp'?130:160;this.lo=ex==='situp'?65:90;this.peak=null;this.trough=null;this.rUp=null;this.rMin=null;this.val=null}
  score(){return this.ex==='plank'?Math.floor(this.hold):this.count}
- sm(k,v,a=.6){this.ema[k]=this.ema[k]==null?v:this.ema[k]+(v-this.ema[k])*a;return this.ema[k]}
- lost(kp,need){this.ok=false;this.msg=kp.filter(p=>p.s>MINS).length>4?need:'No te veo: ajusta la cámara para que se vea tu cuerpo';return null}
+ sm(k,v,a=.5){this.ema[k]=this.ema[k]==null?v:this.ema[k]+(v-this.ema[k])*a;return this.ema[k]}
+ lost(msg){this.ok=false;this.msg=msg;this.seen=Math.max(0,this.seen-1);return null}
  rep(t,rel,active){if(!active||t-this.lastRep<(this.ex==='pushup'?.5:.55))return null;this.lastRep=t;this.count++;this.times.push(+rel.toFixed(2));return 'rep'}
- update(kp,t,active,rel){const dt=this.lastT==null?0:clamp(t-this.lastT,0,.3);this.lastT=t;const th=this.th;
-  if(this.ex==='pushup'){const [sh,el,wr,hp]=pickSide(kp,[5,7,9,11],[6,8,10,12]);
-   if(sh.s<MINS||el.s<MINS||wr.s<MINS)return this.lost(kp,'Ponte de lado: necesito ver hombro, codo y muñeca');
-   const a=this.sm('a',ang(sh,el,wr));this.meter=clamp((172-a)/(172-th.pu.d),0,1);
-   if(hp.s>=MINS&&tilt(sh,hp)>th.pu.tilt){this.ok=false;this.msg='Ponte en posición de lagartija';return null}
-   const arm=Math.hypot(sh.x-el.x,sh.y-el.y)+Math.hypot(el.x-wr.x,el.y-wr.y),h=wr.y-sh.y,vert=h>arm*.5&&tilt(sh,wr)>=50;
-   this.ok=true;
-   if(this.phase==='wait'){if(a>th.pu.u&&vert){this.phase='up';this.armedAt=t;this.upH=h;this.msg='¡Listo! Baja'}else this.msg=vert?'Estira los brazos para empezar':'Manos bajo los hombros y brazos rectos';return null}
-   if(this.phase==='up'){if(a>th.pu.u&&vert)this.upH=this.upH*.8+h*.2;if(a<th.pu.d){if(h<=this.upH*.8){this.phase='down';this.msg='¡Sube!'}else{this.ok=false;this.msg='Baja el pecho, no solo los codos'}}else this.msg=a<th.pu.u-8?'Un poco más abajo':'Baja';return null}
-   if(a>th.pu.u&&vert){this.phase='up';this.msg='¡Bien!';return this.rep(t,rel,active)}this.msg='¡Sube!';return null}
-  if(this.ex==='situp'){const [sh,hp,kn]=pickSide(kp,[5,11,13],[6,12,14]);
-   if(sh.s<MINS||hp.s<MINS||kn.s<MINS)return this.lost(kp,'Ponte de lado: necesito ver hombro, cadera y rodilla');
-   const a=this.sm('a',ang(sh,hp,kn));this.meter=clamp((th.su.d+8-a)/(th.su.d+8-th.su.u),0,1);this.ok=true;const lying=a>th.su.d&&tilt(sh,hp)<45;
-   if(this.phase==='wait'){if(lying){this.phase='down';this.armedAt=t;this.msg='¡Listo! Sube'}else this.msg='Túmbate boca arriba para empezar';return null}
-   if(this.phase==='down'){if(a<th.su.u){this.phase='up';this.msg='¡Bien! Vuelve abajo';return this.rep(t,rel,active)}this.msg=a<th.su.u+12?'¡Un poco más!':'Sube';return null}
-   if(lying){this.phase='down';this.msg='Sube'}else this.msg='Apoya la espalda';return null}
-  const [sh,hp,an,kn,el,wr]=pickSide(kp,[5,11,15,13,7,9],[6,12,16,14,8,10]);const end=an.s>=MINS?an:kn.s>=MINS?kn:null;
-  if(sh.s<MINS||hp.s<MINS||!end){this.okE*=.7;return this.lost(kp,'Ponte de lado: necesito ver hombro, cadera y pies')}
-  const ua=Math.max(1,Math.hypot(sh.x-el.x,sh.y-el.y)),raised=(el.s>=MINS&&el.y-sh.y>ua*.45)||(wr.s>=MINS&&el.s>=MINS&&wr.y-sh.y>ua*.9);
-  const line=this.sm('l',ang(sh,hp,end)),tl=tilt(sh,end);const good=line>=th.pl.line&&tl<=th.pl.tilt&&raised;
-  this.okE+=((good?1:0)-this.okE)*.35;this.ok=this.okE>.5;this.meter=clamp((line-115)/(th.pl.line-115),0,1);
-  if(this.ok){this.run+=dt;if(this.armedAt==null&&this.run>=.3)this.armedAt=t;if(active)this.hold+=dt;this.msg='Postura correcta: ¡aguanta!'}
-  else{this.run=0;this.msg=!raised?'Apóyate en antebrazos o manos: no te tumbes':tl>th.pl.tilt?'Ponte en plancha: cuerpo horizontal':'Alinea la cadera con hombros y pies'}
+ visible(L){const need=[11,12,23,24];return need.filter(i=>visOf(L,i)>.3).length>=2}
+ update(L,W,t,active,rel){const dt=this.lastT==null?0:Math.max(0,Math.min(.3,t-this.lastT));this.lastT=t;const th=this.th;
+  if(!L)return this.lost('No te veo: aléjate o ajusta la cámara para que se vea tu cuerpo entero');
+  if(!this.visible(L))return this.lost('No te veo bien: que se vean tus hombros y caderas');
+  this.seen=Math.min(30,this.seen+1);
+  if(this.ex==='pushup')return this.pushup(L,W,t,active,rel);
+  if(this.ex==='situp')return this.situp(L,W,t,active,rel);
+  return this.plank(L,W,t,dt,active)}
+ pushup(L,W,t,active,rel){const T=this.th.pu;
+  const raw=sideAngle(L,W,[[11,13,15],[12,14,16]]);if(raw==null)return this.lost('Necesito ver tus brazos: hombros, codos y muñecas');
+  const a=this.sm('a',raw,.7);this.val=a;
+  // hombros respecto a muñecas (imagen), normalizado por el largo del brazo
+  const {side}=bestSide(L,[[11,13,15],[12,14,16]]);const [s,e,w]=side;const arm=Math.hypot(L[s][0]-L[e][0],L[s][1]-L[e][1])+Math.hypot(L[e][0]-L[w][0],L[e][1]-L[w][1])||1;
+  const r=this.sm('r',(L[w][1]-L[s][1])/arm,.7);
+  const tv=torsoFromVertical(L,W);
+  if(tv!=null&&tv<40){this.ok=false;this.msg='Ponte en posición de flexión';return null}
+  const span=Math.max(20,this.hi-this.lo);const downThr=Math.min(T.down,this.lo+.5*span);let upThr=Math.min(T.up,this.lo+.78*span);if(upThr<downThr+12)upThr=downThr+12;
+  this.meter=Math.max(0,Math.min(1,(this.hi-a)/Math.max(10,this.hi-downThr)));this.ok=true;
+  if(this.phase==='wait'){if(a>upThr){this.phase='up';this.armedAt=t;this.peak=a;this.rUp=r;this.msg='¡Listo! Baja'}else this.msg='Estira los brazos para empezar';return null}
+  if(this.phase==='up'){this.peak=Math.max(this.peak,a);if(a>upThr)this.rUp=this.rUp==null?r:this.rUp*.8+r*.2;
+   if(a<downThr){if(this.rUp!=null&&r>this.rUp*T.drop&&this.rUp>.25){this.ok=false;this.msg='Baja el pecho, no solo los codos';return null}
+    this.phase='down';this.trough=a;this.hi=this.hi*.7+this.peak*.3;this.msg='¡Sube!'}
+   else this.msg=a<upThr-5?'Un poco más abajo':'Baja';return null}
+  this.trough=Math.min(this.trough,a);
+  if(a>upThr){this.phase='up';this.peak=a;if(a-this.trough>=T.amp){this.lo=this.lo*.7+this.trough*.3;this.msg='¡Bien!';return this.rep(t,rel,active)}this.msg='Baja un poco más la próxima';return null}
+  this.msg='¡Sube!';return null}
+ situp(L,W,t,active,rel){const T=this.th.su;
+  const raw=sideAngle(L,W,[[11,23,25],[12,24,26]]);if(raw==null)return this.lost('Necesito ver hombros, caderas y rodillas');
+  const a=this.sm('a',raw,.7);this.val=a;const tv=torsoFromVertical(L,W);
+  const span=Math.max(20,this.hi-this.lo);const upThr=Math.min(T.up,this.hi-.6*span);let restThr=Math.max(T.rest,this.lo+.75*span);if(restThr<upThr+15)restThr=upThr+15;
+  const lying=a>restThr&&(tv==null||tv>45);
+  this.meter=Math.max(0,Math.min(1,(this.hi-a)/Math.max(10,this.hi-upThr)));this.ok=true;
+  if(this.phase==='wait'){if(lying){this.phase='down';this.armedAt=t;this.peak=a;this.msg='¡Listo! Sube'}else this.msg='Túmbate boca arriba con las rodillas dobladas';return null}
+  if(this.phase==='down'){this.peak=Math.max(this.peak,a);
+   if(a<upThr){this.phase='up';this.trough=a;this.hi=this.hi*.7+this.peak*.3;if(this.peak-a>=T.amp){this.msg='¡Bien! Vuelve abajo';return this.rep(t,rel,active)}this.msg='Sube un poco más';return null}
+   this.msg=a<upThr+12?'¡Un poco más!':'Sube';return null}
+  this.trough=Math.min(this.trough,a);if(lying){this.phase='down';this.peak=a;this.lo=this.lo*.7+this.trough*.3;this.msg='Sube'}else this.msg='Apoya la espalda';return null}
+ plank(L,W,t,dt,active){const T=this.th.pl;
+  const sides=[[11,23,27,13,15],[12,24,28,14,16]];const {side,v}=bestSide(L,sides.map(s=>s.slice(0,2)));const S=sides[side[0]===11?0:1];
+  const [sh,hp,an,el,wr]=S;const endI=visOf(L,an)>.2?an:(visOf(L,an===27?25:26)>.2?(an===27?25:26):null);
+  if(endI==null)return this.lost('Necesito ver tus pies o rodillas');
+  const line=this.sm('l',ang3(W[sh],W[hp],W[endI]),.5);this.val=line;const tv=torsoFromVertical(L,W);
+  const ua=Math.max(.05,V3.len(V3.sub(W[sh],W[el])));const raised=(visOf(L,el)>.2&&W[el][1]-W[sh][1]>ua*.45)||(visOf(L,wr)>.2&&W[wr][1]-W[sh][1]>ua*.9);
+  const legV=Math.max(visOf(L,an),visOf(L,an===27?25:26));const good=(legV<.5?true:line>=T.line)&&(tv==null||tv>=T.tilt)&&raised;this.legsHidden=legV<.5;
+  this.okE+=((good?1:0)-this.okE)*.35;this.ok=this.okE>.5;this.meter=Math.max(0,Math.min(1,(line-115)/(T.line-115)));
+  if(this.ok){this.run+=dt;if(this.armedAt==null&&this.run>=.3)this.armedAt=t;if(active)this.hold+=dt;this.msg=this.legsHidden?'¡Aguanta! (de lado te mido mejor la cadera)':'Postura correcta: ¡aguanta!'}
+  else{this.run=0;this.msg=!raised?'Apóyate en antebrazos o manos, no te tumbes':(tv!=null&&tv<T.tilt)?'Ponte en plancha: cuerpo horizontal':'Alinea la cadera con hombros y pies'}
   const s=Math.floor(this.hold);if(s>this.lastSec){this.lastSec=s;return 'sec'}return null}
 }
+
+// ===== Sensor de movimiento (acelerómetro del teléfono) =====
+class MotionCounter{
+ constructor(ex,sens){this.ex=ex;this.th=(SENS[sens]||SENS.normal).mo;this.count=0;this.hold=0;this.times=[];this.lastRep=-9;this.lastSec=0;this.g=null;this.ref=null;this.hp=0;this.vel=0;this.pos=0;this.phase='wait';this.top=0;this.bot=0;this.ok=false;this.msg='Coloca el teléfono';this.meter=0;this.armedAt=null;this.lastT=null;this.prevA=0;this.still=0;this.val=0;this.env=.08}
+ score(){return this.ex==='plank'?Math.floor(this.hold):this.count}
+ calibrate(){if(this.g)this.ref=this.g.slice()}
+ angRef(){if(!this.ref||!this.g)return 0;const d=V3.len(this.g)*V3.len(this.ref);return d?Math.acos(Math.max(-1,Math.min(1,V3.dot(this.g,this.ref)/d)))*180/Math.PI:0}
+ rep(t,rel,active){if(!active||t-this.lastRep<(this.ex==='pushup'?.5:.55))return null;this.lastRep=t;this.count++;this.times.push(+rel.toFixed(2));return 'rep'}
+ // acc: [x,y,z] aceleración incluyendo gravedad (m/s²); t en segundos
+ update(acc,t,active,rel){const dt=this.lastT==null?1/60:Math.max(.002,Math.min(.1,t-this.lastT));this.lastT=t;
+  const kG=1-Math.exp(-dt/.5);this.g=this.g?this.g.map((v,i)=>v+(acc[i]-v)*kG):acc.slice();
+  const gn=V3.len(this.g)||9.81,u=this.g.map(v=>v/gn);
+  const av=V3.dot(acc,u)-gn; // aceleración vertical (+ hacia arriba)
+  if(this.ex==='pushup'){
+   // velocidad y posición vertical con fuga (filtro paso alto) para evitar deriva
+   const k1=Math.exp(-dt/2),k2=Math.exp(-dt/3);this.vel=(this.vel+av*dt)*k1;this.pos=(this.pos+this.vel*dt)*k2;const p=this.pos;this.val=p;
+   const amp=this.th.amp;this.env=Math.max(amp,this.env*Math.exp(-dt/4));
+   this.ok=true;this.meter=Math.max(0,Math.min(1,(this.top-p)/Math.max(.02,this.env)));
+   if(this.t0==null)this.t0=t;if(t-this.t0<1.5){this.msg='Calibrando…';return null}
+   if(this.phase==='wait'){this.phase='up';this.top=p;this.armedAt=t;this.msg='¡Empieza!';return null}
+   if(this.phase==='up'){this.top=Math.max(this.top,p);if(this.top-p>amp*.5){this.phase='down';this.bot=p;this.msg='¡Sube!'}return null}
+   this.bot=Math.min(this.bot,p);if(p-this.bot>amp*.5){const depth=this.top-this.bot;this.phase='up';this.top=p;if(depth>=amp){this.env=Math.max(this.env,depth);return this.rep(t,rel,active)}}return null}
+  const a=this.angRef();this.val=a;
+  if(this.ex==='situp'){const up=this.th.ang;this.ok=true;this.meter=Math.max(0,Math.min(1,a/up));
+   if(this.phase==='wait'){if(this.ref&&a<20){this.phase='down';this.armedAt=t;this.msg='¡Sube!'}else this.msg='Túmbate con el teléfono en el pecho';return null}
+   if(this.phase==='down'){if(a>up){this.phase='up';this.msg='Vuelve abajo';return this.rep(t,rel,active)}this.msg=a>up*.7?'¡Un poco más!':'Sube';return null}
+   if(a<20){this.phase='down';this.msg='Sube'}return null}
+  // plancha: el teléfono quieto y con la misma inclinación que al empezar
+  this.still=this.still+(Math.abs(av)-this.still)*Math.min(1,dt/.4);const good=this.ref&&a<15&&this.still<1.2;
+  this.ok=!!good;this.meter=Math.max(0,Math.min(1,1-a/30));
+  if(good){if(this.armedAt==null)this.armedAt=t;if(active)this.hold+=dt;this.msg='¡Aguanta!'}else this.msg=a>=15?'Vuelve a la postura de plancha':'Mantente quieto';
+  const s=Math.floor(this.hold);if(s>this.lastSec){this.lastSec=s;return 'sec'}return null}
+}
+
+
+const MPD='mp/';
+const EDGES=[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+const PTS=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+async function fetchProgress(url,total,cb){const res=await fetch(url);if(!res.ok)throw new Error('No se pudo descargar el sensor ('+res.status+')');const rd=res.body&&res.body.getReader?res.body.getReader():null;if(!rd){const b=new Uint8Array(await res.arrayBuffer());cb(1);return b}const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;cb(Math.min(1,got/total))}const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return all}
+const Pose={lm:null,loading:null,prog:0,ptxt:'',err:null,lastTs:0,dev:'',fps:0,fc:0,ft:0,
+ load(){if(this.lm)return Promise.resolve();if(this.loading)return this.loading;this.err=null;const P=(p,t)=>{this.prog=p;this.ptxt=t;updLoad()};
+  this.loading=(async()=>{
+   P(.04,'Cargando el sensor de pose…');
+   const mod=await import('./'+MPD+'vision_bundle.mjs');
+   const buf=await fetchProgress(MPD+'pose_landmarker_full.task',9398198,f=>P(.08+.6*f,'Descargando el modelo 3D del cuerpo… '+Math.round(f*100)+'%'));
+   P(.72,'Preparando el motor (la primera vez tarda unos segundos)…');
+   const fs=await mod.FilesetResolver.forVisionTasks(MPD+'wasm');
+   const mk=(delegate,b)=>mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:b,delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+   try{this.lm=await mk('GPU',buf);this.dev='GPU'}catch(e){P(.85,'Sin GPU: cargando el modelo ligero…');const lite=await fetchProgress(MPD+'pose_landmarker_lite.task',5777746,()=>{});this.lm=await mk('CPU',lite);this.dev='CPU'}
+   P(1,'Sensor 3D listo ('+this.dev+')')})();
+  this.loading.catch(e=>{this.loading=null;this.err=e.message||String(e);updLoad()});return this.loading},
+ reset(){},
+ detect(video,tsMs){const ts=Math.max(Math.round(tsMs),this.lastTs+1);this.lastTs=ts;const r=this.lm.detectForVideo(video,ts);
+  this.fc++;const now=performance.now();if(now-this.ft>1000){this.fps=Math.round(this.fc*1000/((now-this.ft)||1));this.fc=0;this.ft=now}
+  if(!r||!r.landmarks||!r.landmarks.length)return null;const w=video.videoWidth,h=video.videoHeight;
+  return {L:r.landmarks[0].map(p=>[p.x*w,p.y*h,p.z,p.visibility==null?1:p.visibility]),W:r.worldLandmarks[0].map(p=>[p.x,p.y,p.z])}}
+};
+function updLoad(){const e=$('#mLoad');if(!e)return;
+ if(Pose.err){e.innerHTML=`<div class="warn">No se pudo cargar el sensor: ${esc(Pose.err)}. Revisa tu conexión y vuelve a intentarlo. Mientras, puedes usar el <b>sensor de movimiento</b>.</div><button class="btn2 sm" data-act="m-reload" style="margin-top:8px">Reintentar</button>`;return}
+ e.innerHTML=`<div>${esc(Pose.ptxt||'Sensor en espera')}</div><div class="bar"><i style="width:${Math.round(Pose.prog*100)}%"></i></div>`}
+async function wakeOn(){try{if(navigator.wakeLock&&M&&!M.wl)M.wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function wakeOff(){try{if(M&&M.wl){M.wl.release();M.wl=null}}catch(e){}}
 
 // ================= anti-trampas: código de verificación y ritmo =================
 const CHAL={up:{t:n=>`Levanta los dos brazos por encima de la cabeza ${n} veces`,s:'Brazos arriba',svg:'<circle cx="20" cy="9" r="4.5"/><path d="M20 14v16M20 30l-6 15M20 30l6 15M20 18l-8-13M20 18l8-13"/>'},
@@ -806,14 +874,13 @@ const PACE={pushup:{max:75},situp:{max:70}};
 const chalSvg=t=>`<svg viewBox="0 0 40 48" aria-hidden="true">${CHAL[t].svg}</svg>`;
 class Challenge{
  constructor(type,n){this.type=type;this.n=n;this.done=0;this.st='rest';this.ok=false;this.msg='Código: '+CHAL[type].s.toLowerCase()+' 0/'+n}
- update(kp){if(this.ok)return;
-  if(this.type==='up'){const [no,ls,rs,lw,rw]=[kp[0],kp[5],kp[6],kp[9],kp[10]];
-   if(ls.s<MINS||rs.s<MINS||lw.s<MINS||rw.s<MINS){this.msg='Código: ponte de pie y que se vea todo tu cuerpo';return}
-   const top=Math.min(ls.y,rs.y),head=no.s>=MINS?no.y:top-Math.abs(ls.x-rs.x)*.6;
-   if(this.st==='rest'&&lw.y<head&&rw.y<head)this.st='pose';else if(this.st==='pose'&&lw.y>top&&rw.y>top){this.st='rest';this.done++;SFX.rep()}}
-  else{const [hp,kn,an]=pickSide(kp,[11,13,15],[12,14,16]);
-   if(hp.s<MINS||kn.s<MINS||an.s<MINS){this.msg='Código: ponte de pie y que se vean tus piernas';return}
-   const a=ang(hp,kn,an);if(this.st==='rest'&&a<115)this.st='pose';else if(this.st==='pose'&&a>155){this.st='rest';this.done++;SFX.rep()}}
+ update(L){if(this.ok)return;if(!L){this.msg='Código: ponte de pie y que se vea todo tu cuerpo';return}const v=i=>L[i][3]>=.3;
+  if(this.type==='up'){if(!v(11)||!v(12)||!v(15)||!v(16)){this.msg='Código: ponte de pie y que se vea todo tu cuerpo';return}
+   const top=Math.min(L[11][1],L[12][1]),head=v(0)?L[0][1]:top-Math.abs(L[11][0]-L[12][0])*.6;
+   if(this.st==='rest'&&L[15][1]<head&&L[16][1]<head)this.st='pose';else if(this.st==='pose'&&L[15][1]>top&&L[16][1]>top){this.st='rest';this.done++;SFX.rep()}}
+  else{const sd=(L[23][3]+L[25][3]+L[27][3])>=(L[24][3]+L[26][3]+L[28][3])?[23,25,27]:[24,26,28];
+   if(!sd.every(v)){this.msg='Código: ponte de pie y que se vean tus piernas';return}
+   const P=i=>[L[i][0],L[i][1],0];const a=ang3(P(sd[0]),P(sd[1]),P(sd[2]));if(this.st==='rest'&&a<115)this.st='pose';else if(this.st==='pose'&&a>155){this.st='rest';this.done++;SFX.rep()}}
   if(this.done>=this.n)this.ok=true;this.msg='Código: '+CHAL[this.type].s.toLowerCase()+' '+Math.min(this.done,this.n)+'/'+this.n}
 }
 function vidCheck(){const V=M.vid,d=mv().duration,why=[];
@@ -842,29 +909,28 @@ function openMatch(cfg){const P=cur();ac();
  Pose.load().catch(()=>{});
 }
 function renderPrep(extra=''){const e=$('#mPrep');e.hidden=false;const ex=M.ex,P=cur();
- const tips={pushup:'Apoya el teléfono en el suelo a 1,5–2 m, <b>de lado</b> a tu cuerpo. Cuenta al bajar (codo cerca de 90°) y volver a estirar los brazos.',
-  situp:'Teléfono en el suelo a 1,5 m, <b>de lado</b>. Rodillas flexionadas. Cuenta al subir el torso y volver a apoyar la espalda.',
-  plank:'Teléfono en el suelo, <b>de lado</b>. Cuerpo recto de hombros a pies. El tiempo solo corre mientras la postura es correcta.'}[ex];
+ const tips={pushup:'Apoya el teléfono en el suelo o contra algo, a 1,5–2,5 m, que se vea tu <b>cuerpo entero</b>. Funciona de frente o de lado.',
+  situp:'Teléfono en el suelo a 1,5–2 m, mejor <b>de lado</b>, que se vea tu cuerpo entero. Rodillas flexionadas.',
+  plank:'Teléfono en el suelo a 1,5–2 m, <b>de lado</b> y con tu cuerpo entero a la vista. El tiempo corre mientras la postura es correcta.'}[ex];
+ const motionTip={pushup:'Pon el teléfono plano en tu espalda, entre los omóplatos (o en un bolsillo ajustado del pecho).',situp:'Túmbate y sujeta el teléfono contra el pecho con los brazos cruzados.',plank:'Pon el teléfono plano en tu espalda baja y mantén la plancha.'}[ex];
  const opp=M.bot?`<div class="vs" style="margin:12px 0">${meCard(P,118,rankOf(P.rank[ex].rp).label)}<span class="vsx num">VS</span>${botCard(M.bot,118,rankOf(M.botRp).label)}</div><p style="text-align:center"><span class="tagp">${esc(PERS[M.bot.pers].n)}</span> ${esc(PERS[M.bot.pers].d)}</p>`:'';
  const dtxt=M.dur?`${M.dur} s`:'sin límite';
  if(M.state==='loaded'){e.innerHTML=`<h2>Vídeo listo</h2><p>${M.comp||M.src==='rec'?`Primero busco tu código (<b>${esc(CHAL[M.chal.type].t(M.chal.n).toLowerCase())}</b>). `:''}El cronómetro de ${dtxt} empieza solo cuando detecte tu posición inicial. Mira cómo te cuenta en directo.</p>${!M.comp&&M.src!=='rec'?'<p class="mut">Vídeo subido: la serie contará como práctica sin verificar (sin récords ni monedas).</p>':''}
   <div id="mLoad" class="ld"></div><div class="opts"><button class="btn" data-act="m-analyze">Analizar mi serie</button>
-  <div class="chips"><button class="chip ${P.set.speed===1?'on':''}" data-act="m-speed" data-arg="1">Velocidad normal</button><button class="chip ${P.set.speed===2?'on':''}" data-act="m-speed" data-arg="2">Rápido ×2</button></div>
+  <p class="note">Analizo el vídeo fotograma a fotograma, así que cuenta bien aunque tu teléfono sea lento.</p>
   <label class="btn2" for="${M.comp?'fRec':'fUp'}">${M.comp?'Grabar otra vez':'Elegir otro vídeo'}</label></div>`;updLoad();e.style.background='#0b0d24cc';return}
  e.style.background='';
  const C=M.chal;
- e.innerHTML=`<h2>${esc(EX[ex].n)} · ${dtxt}</h2>${opp}
- <div class="chal">${chalSvg(C.type)}<div><small>${M.comp?'Tu código de verificación':'Código para verificar tu serie'}</small><b>${esc(CHAL[C.type].t(C.n))}</b><span>Hazlo al empezar a grabar, de pie y con todo el cuerpo a la vista. Después ponte en posición.${M.comp?'':' En entrenamiento es opcional, pero sin código la serie no cuenta para récords, media ni monedas.'}</span></div></div>
- <p>${tips}</p>
- <div id="mLoad" class="ld"></div>${extra}
+ e.innerHTML=`<h2>${esc(EX[ex].n)} · ${dtxt}</h2>${opp}<div id="mLoad" class="ld"></div>${extra}
  <div class="opts">
-  ${liveBlocked?'':'<button class="btn" data-act="m-live">Cámara en vivo</button>'}
-  <label class="${liveBlocked?'btn':'btn2'}" for="fRec">Grabar mi serie con la cámara</label>
-  ${M.comp?'':'<label class="btn2" for="fUp">Subir un vídeo (práctica sin verificar)</label>'}
-  ${M.kind==='train'?'<button class="btn2" data-act="m-manual">Contador manual (sin cámara)</button>':''}
-  ${liveBlocked==='flag'?'<button class="btn2" data-act="m-live" style="opacity:.75">Probar la cámara en vivo otra vez</button>':''}
+  ${liveBlocked?'':`<button class="btn" data-act="m-live">Cámara en vivo</button><p class="note" style="margin:-4px 0 4px">${tips}</p>`}
+  <button class="btn2" data-act="m-motion">Sensor de movimiento (sin cámara)</button><p class="note" style="margin:-4px 0 4px">${motionTip} El teléfono te va contando en voz alta.</p>
+  ${M.kind==='train'?'<button class="btn2" data-act="m-manual">Contador manual</button>':''}
  </div>
- <div class="note" style="margin-top:12px">${liveBlocked?`<b>Cómo funciona aquí:</b> la app de Claude no deja que sus páginas usen la cámara en directo, así que grabas tu serie con la cámara del teléfono y AllcomFit la analiza al volver. La carrera contra ${M.bot?'tu rival':'el reloj'} se juega en la repetición, con tu esqueleto dibujado encima.<ol style="margin:8px 0 0;padding-left:20px"><li>Toca «Grabar mi serie» y apoya el teléfono de lado, a 2 m.</li><li>De pie, haz tu código: ${esc(CHAL[C.type].t(C.n).toLowerCase())}.</li><li>Ponte en posición y haz tu serie. El cronómetro empieza solo; graba al menos ${M.dur?M.dur+20:40} s en total.</li><li>Acepta el vídeo y toca «Analizar mi serie».</li></ol>${M.comp?'<p style="margin:8px 0 0">En competición solo vale un vídeo grabado ahora mismo con la cámara. Si algo no cuadra, la partida se anula y no pierdes nada.</p>':''}`:`Si la cámara en vivo no está permitida en tu app, graba tu serie: AllcomFit la analiza al instante y la carrera contra ${M.bot?'tu rival':'el reloj'} se juega en la repetición. Graba al menos ${M.dur?M.dur+10:30} s.`}</div>`;
+ <details class="alt" ${liveBlocked?'open':''}><summary>Grabar un vídeo</summary>
+ <div class="chal">${chalSvg(C.type)}<div><small>${M.comp?'Tu código de verificación':'Código para verificar tu serie'}</small><b>${esc(CHAL[C.type].t(C.n))}</b><span>Hazlo al empezar a grabar, de pie y con todo el cuerpo a la vista. Después ponte en posición.</span></div></div>
+ <div class="opts"><label class="btn2" for="fRec">Grabar mi serie con la cámara</label>${M.comp?'':'<label class="btn2" for="fUp">Subir un vídeo (práctica sin verificar)</label>'}</div>
+ <p class="note">Graba al menos ${M.dur?M.dur+20:40} s. El cronómetro empieza solo cuando te detecta en posición.</p></details>`;
  updLoad()}
 function raceInit(){const P=cur();let h=`<div class="rr">${avatar(P,34)}<div><div class="nm2">${esc(P.name)}</div><div class="bar"><i id="rbMe" style="width:0"></i></div></div><b id="rsMe">0</b></div>`;
  if(M.bot||M.ghost)h+=`<div class="rr op">${M.bot?avatar(M.bot,34):`<span class="av" style="--s:34px;--b:#3a3f5c;opacity:.7">${avatarArt(P)}</span>`}<div><div class="nm2">${M.bot?esc(M.bot.name)+' · '+esc(PERS[M.bot.pers].n):'Tu récord'}</div><div class="bar"><i id="rbOp" style="width:0"></i></div></div><b id="rsOp">0</b></div>`;
@@ -874,7 +940,7 @@ function renderRace(me,op){if(M.rc&&M.rc[0]===me&&M.rc[1]===op)return;M.rc=[me,o
  const b=$('#rbOp');if(b){b.style.width=clamp(op/max*100,0,100)+'%';$('#rsOp').textContent=op}}
 function renderCtl(){const c=$('#mCtl');if(M.state==='run'||M.state==='countdown')c.innerHTML=`<button class="btn2" data-act="m-end">${M.kind==='train'||M.kind==='friendly'?'Terminar':'Rendirse'}</button>`;else c.innerHTML=''}
 function clearCanvas(){const c=mc();const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height)}
-function stopMedia(){if(!M)return;cancelAnimationFrame(M.raf);clearInterval(M.cdT);clearTimeout(M.bubTo);if(M.stream){M.stream.getTracks().forEach(t=>t.stop());M.stream=null}const v=mv();try{v.pause()}catch(e){}if(M.url){URL.revokeObjectURL(M.url);M.url=null}v.removeAttribute('src');v.srcObject=null;try{v.load()}catch(e){}}
+function stopMedia(){if(!M)return;cancelAnimationFrame(M.raf);clearInterval(M.cdT);clearTimeout(M.bubTo);wakeOff();if(M.onMotion){removeEventListener('devicemotion',M.onMotion);M.onMotion=null}$('#mChk').hidden=true;$('#mMo').hidden=true;$('#mDbg').textContent='';if(M.stream){M.stream.getTracks().forEach(t=>t.stop());M.stream=null}const v=mv();try{v.pause()}catch(e){}if(M.url){URL.revokeObjectURL(M.url);M.url=null}v.removeAttribute('src');v.srcObject=null;try{v.load()}catch(e){}}
 function closeMatch(){stopMedia();M=null;$('#match').hidden=true;$('#mBub').hidden=true;document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}}
 async function goLive(){const P=cur();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setLive(false);renderPrep(liveWarn());return}
@@ -884,10 +950,35 @@ async function goLive(){const P=cur();
  M.stream=st;M.mode='live';const v=mv();v.srcObject=st;v.muted=true;v.playsInline=true;try{await v.play()}catch(e){}
  $('#mStage').classList.toggle('mir',P.set.cam==='user');
  $('#mPrep').hidden=true;$('#mPrep').innerHTML='';const mm=$('#mMsg');mm.hidden=false;mm.className='m-msg';mm.textContent='Preparando el sensor…';
+ wakeOn();
  try{await Pose.load()}catch(e){if(M){stopMedia();M.mode=null;renderPrep()}return}
- if(!M)return;startCounting();M.state='countdown';renderCtl();let n=5;$('#mCd').textContent=n;SFX.cd();
- M.cdT=setInterval(()=>{if(!M)return;n--;if(n>0){$('#mCd').textContent=n;SFX.cd()}else{clearInterval(M.cdT);$('#mCd').textContent='';M.state='run';M.t0=performance.now();SFX.go();say('¡Ya!');renderCtl()}},1000);
+ if(!M)return;M.state='check';M.testC=new PoseCounter(M.ex,M.sens);M.testReps=0;
+ const ck=$('#mChk');ck.hidden=false;ck.innerHTML=`<b id="ckSee">Buscando tu cuerpo…</b><span id="ckTip">Colócate para que se vea tu cuerpo entero.</span><span id="ckReps"></span><button class="btn" data-act="m-start">Empezar</button>`;
+ ['#mMsg','#mMeterW'].forEach(s=>$(s).hidden=false);M.raf=requestAnimationFrame(tick)}
+function startRun(){if(!M||M.state!=='check')return;const tc=M.testC;$('#mChk').hidden=true;startCounting();if(tc&&tc.count>0){M.counter.hi=tc.hi;M.counter.lo=tc.lo}
+ M.state='countdown';renderCtl();let n=5;$('#mCd').textContent=n;SFX.cd();say('Ponte en posición');
+ M.cdT=setInterval(()=>{if(!M)return;n--;if(n>0){$('#mCd').textContent=n;SFX.cd()}else{clearInterval(M.cdT);$('#mCd').textContent='';M.state='run';M.t0=performance.now();SFX.go();say('¡Ya!');renderCtl()}},1000)}
+function updCheck(tc,res){const see=$('#ckSee');if(!see)return;const okSee=tc.seen>8;see.textContent=okSee?'✓ Te veo bien':'Buscando tu cuerpo…';see.className=okSee?'ok':'';
+ $('#ckTip').textContent=okSee?(M.ex==='plank'?'Ponte en plancha para probar: la barra se pone verde si la postura es correcta.':'Haz 1 o 2 repeticiones de prueba para comprobar que te cuento.'):tc.msg;
+ $('#ckReps').textContent=M.ex==='plank'?(tc.ok?'Postura: correcta ✓':'Postura: aún no'):'Repeticiones de prueba: '+tc.count+(tc.count?' ✓':'')}
+async function goMotion(){if(!M)return;
+ try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){renderPrep('<div class="warn">Necesito permiso para usar el sensor de movimiento. Vuelve a tocar el botón y acepta.</div>');return}}}catch(e){renderPrep('<div class="warn">No pude pedir el permiso del sensor de movimiento. Vuelve a intentarlo.</div>');return}
+ if(!('DeviceMotionEvent' in window)){renderPrep('<div class="warn">Este dispositivo no tiene sensor de movimiento. Usa la cámara.</div>');return}
+ M.mode='motion';M.counter=new MotionCounter(M.ex,M.sens);M.mSamples=0;
+ M.onMotion=e=>{const a=e.accelerationIncludingGravity;if(!M||!a||a.x==null)return;M.mSamples++;const t=performance.now()/1000;
+  const rel=M.state==='run'?(performance.now()-M.t0)/1000:-1;const active=M.state==='run'&&rel>=0&&(!M.dur||rel<=M.dur);
+  const ev=M.counter.update([a.x,a.y,a.z],t,active,rel);if(ev)scoreEv(ev)};
+ addEventListener('devicemotion',M.onMotion);wakeOn();
+ $('#mPrep').hidden=true;const mo=$('#mMo');mo.hidden=false;
+ const pos={pushup:'Teléfono en la espalda, entre los omóplatos',situp:'Teléfono contra el pecho, brazos cruzados',plank:'Teléfono plano en la espalda baja'}[M.ex];
+ mo.innerHTML=`<div>${exIcon(M.ex,'')}<h2 style="margin-top:10px">${pos}</h2><p>Te aviso con la voz: cuenta atrás, cada repetición y el final. Toca «Terminar» o «Rendirse» abajo si quieres parar antes.</p></div>`;
+ ['#mMsg','#mCount','#mMeterW'].forEach(s=>$(s).hidden=false);setCount(0);$('#mMsg').textContent='Comprobando el sensor…';
+ await sleep(1200);if(!M||M.mode!=='motion')return;
+ if(!M.mSamples){stopMedia();M.mode=null;renderPrep('<div class="warn">Tu teléfono no está enviando datos de movimiento. Prueba con la cámara.</div>');return}
+ M.state='countdown';renderCtl();let n=8;$('#mCd').textContent=n;say('Coloca el teléfono. Empezamos en 8 segundos');
+ M.cdT=setInterval(()=>{if(!M)return;n--;if(n>0){$('#mCd').textContent=n;SFX.cd();if(n<=3)say(n)}else{clearInterval(M.cdT);$('#mCd').textContent='';M.counter.calibrate();M.state='run';M.t0=performance.now();SFX.go();say('¡Ya!');renderCtl()}},1000);
  M.raf=requestAnimationFrame(tick)}
+function scoreEv(ev){const c=M.counter,s=c.score();setCount(s);if(ev==='rep'){SFX.rep();vib(35);say(s);const e=$('#mCount');e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),130)}else if(s%10===0){SFX.rep();say(s+' segundos')}}
 const liveWarn=()=>`<div class="warn">La cámara en vivo está bloqueada aquí: la app de Claude no permite que sus páginas usen la cámara en directo. No es un fallo de tu teléfono. Usa <b>Grabar mi serie</b>, que funciona igual: AllcomFit cuenta tus repeticiones del vídeo.</div>`;
 let liveBlocked=(()=>{try{const fp=document.permissionsPolicy||document.featurePolicy;if(fp&&fp.allowsFeature&&!fp.allowsFeature('camera'))return 'policy';return localStorage.getItem('acf.live')==='0'?'flag':false}catch(e){return false}})();
 function setLive(ok){if(ok){liveBlocked=false;try{localStorage.removeItem('acf.live')}catch(e){}}else{if(liveBlocked!=='policy')liveBlocked='flag';try{localStorage.setItem('acf.live','0')}catch(e){}}}
@@ -901,11 +992,16 @@ async function analyze(){const P=cur();try{await Pose.load()}catch(e){return}if(
  if(M.vidReady)await M.vidReady;if(!M)return;
  if(M.comp&&!M.vid.ok){const why=M.vid.why.length?M.vid.why:['No pude leer el vídeo.'];stopMedia();M.mode=null;M.state='prep';renderPrep(`<div class="warn"><b>Este vídeo no vale para competir.</b> ${why.map(esc).join(' ')} Vuelve a tocar «Grabar mi serie» y graba ahora.</div>`);return}
  M.chalOn=M.src==='rec'&&M.vid.ok;
- $('#mPrep').hidden=true;startCounting();M.startAbs=null;M.state='run';renderCtl();
- try{v.pause();v.currentTime=0}catch(e){}v.playbackRate=P.set.speed||1;
- try{await v.play()}catch(e){toast('Toca la pantalla para reproducir')}
- M.raf=requestAnimationFrame(tick)}
-function startCounting(){M.counter=new Counter(M.ex,M.sens);Pose.reset();['#mMsg','#mCount','#mMeterW'].forEach(s=>$(s).hidden=false);setCount(0)}
+ $('#mPrep').hidden=true;startCounting();M.startAbs=null;M.state='run';renderCtl();wakeOn();M.tsBase=Pose.lastTs+1000;
+ try{v.pause()}catch(e){}
+ const d=v.duration;M.raf=requestAnimationFrame(tick);
+ if(!isFinite(d)||d<=0){v.currentTime=0;v.playbackRate=1;try{await v.play()}catch(e){toast('Toca la pantalla para reproducir')}return}
+ M.seekMode=true;const step=1/15;
+ for(let t=0;M&&M.state==='run'&&t<=d;t+=step){await seekTo(v,t);if(!M||M.state!=='run')return;let res=null;try{res=Pose.detect(v,M.tsBase+t*1000)}catch(e){}applyKp(res,t);
+  if(M.state!=='run')return;if(M.startAbs!=null&&M.dur&&t-M.startAbs>=M.dur)break;await sleep(0)}
+ if(M&&M.state==='run')finishMatch()}
+function seekTo(v,t){return new Promise(r=>{let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('seeked',fin);r()};v.addEventListener('seeked',fin);setTimeout(fin,2000);try{v.currentTime=t}catch(e){fin()}})}
+function startCounting(){M.counter=new PoseCounter(M.ex,M.sens);Pose.reset();['#mMsg','#mCount','#mMeterW'].forEach(s=>$(s).hidden=false);setCount(0)}
 function setCount(n){$('#mCount').innerHTML=n+(M.ex==='plank'?'<small>s</small>':'')}
 function bub(type){if(!M||!M.bot)return;const P=cur();if(P&&P.set.chat===false)return;const now=performance.now();if(type!=='start'&&now-(M.bubT||0)<3500)return;
  const L=LINES[M.bot.pers]||{};const arr=L[type]||GEN[type];if(!arr)return;M.bubT=now;const e=$('#mBub');e.querySelector('p').textContent=pick(arr);e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');SFX.pop();clearTimeout(M.bubTo);M.bubTo=setTimeout(()=>{e.hidden=true},2800)}
@@ -913,38 +1009,46 @@ function botEvents(rel,me,op){const s=M.sim;for(const ev of s.ev.splice(0)){if(e
  if(!M.said.start&&rel>=.4){M.said.start=1;bub('start')}
  if(M.dur&&!M.said.final&&rel>=M.dur-10){M.said.final=1;bub('final')}
  const lead=me>op?'me':op>me?'bot':null;if(lead&&lead!==M.lead){if(M.lead&&rel>3)bub(lead==='bot'?'lead':'behind');M.lead=lead}}
-function tick(){if(!M||(M.state!=='run'&&M.state!=='countdown'))return;M.raf=requestAnimationFrame(tick);
+function tick(){if(!M||!['run','countdown','check'].includes(M.state))return;M.raf=requestAnimationFrame(tick);
  const v=mv();let rel;
  if(M.mode==='video')rel=M.startAbs==null?-1:v.currentTime-M.startAbs;else rel=M.state==='run'?(performance.now()-M.t0)/1000:-1;M.rel=rel;
- if(M.mode!=='manual'&&!M.busy&&v.readyState>=2&&v.videoWidth&&Pose.model){const tAbs=M.mode==='video'?v.currentTime:performance.now()/1000;
-  if(!(M.mode==='video'&&tAbs===M.lastFrameT)){M.lastFrameT=tAbs;M.busy=true;
-   Pose.detect(v,v.videoWidth,v.videoHeight).then(kp=>{if(!M||!M.counter)return;M.busy=false;applyKp(kp,tAbs)}).catch(e=>{if(M)M.busy=false})}}
+ if((M.mode==='live'||(M.mode==='video'&&!M.seekMode))&&Pose.lm&&v.readyState>=2&&v.videoWidth&&v.currentTime!==M.lastVT){M.lastVT=v.currentTime;
+  const tAbs=M.mode==='video'?v.currentTime:performance.now()/1000;let res=null;
+  try{res=Pose.detect(v,M.mode==='video'?M.tsBase+v.currentTime*1000:performance.now())}catch(e){M.detErr=(M.detErr||0)+1}
+  applyKp(res,tAbs)}
+ if(M.mode==='motion'&&M.counter){const c=M.counter,m=$('#mMsg');m.textContent=M.state==='run'?c.msg:(M.state==='countdown'?'Prepárate…':c.msg);m.className='m-msg '+(c.ok&&M.state==='run'?'ok':'');$('#mMeter').style.height=Math.round(c.meter*100)+'%';$('#mMeterW').className='m-meter'+(c.ok?' ok':'')}
+ if(M.state==='check')return;
  const me=M.counter?M.counter.score():0;let op=0;
  if(M.sim){if(rel>=0){M.sim.step(M.dur?Math.min(rel,M.dur):rel,me);op=M.sim.score();botEvents(rel,me,op)}}else op=runAt(M.ghost,rel);
  renderRace(me,op);
  if(M.mode==='video'&&M.startAbs==null)$('#mTimer').textContent=M.dur?fmtT(M.dur):'0:00';
  else $('#mTimer').textContent=M.dur?fmtT(M.dur-Math.max(0,rel)):fmtT(Math.max(0,rel));
  if(M.state==='run'){if(M.mode==='video'){if(v.ended||(M.dur&&rel>=M.dur))return finishMatch()}else if(M.dur&&rel>=M.dur)return finishMatch()}}
-function applyKp(kp,tAbs){const c=M.counter;let rel;
- if(M.mode==='video'&&M.chalOn&&!M.chal.ok){M.chal.update(kp);
+function applyKp(res,tAbs){const c=M.counter;let rel;const L=res&&res.L,W=res&&res.W;
+ if(M.state==='check'){const tc=M.testC;const ev=tc.update(L,W,tAbs,true,0);if(ev==='rep'){SFX.rep();vib(30)}updCheck(tc,res);
+  const m=$('#mMsg');m.textContent=tc.msg;m.className='m-msg '+(tc.ok?'ok':'bad');$('#mMeter').style.height=Math.round(tc.meter*100)+'%';$('#mMeterW').className='m-meter'+(tc.ok?' ok':'');
+  $('#mDbg').textContent=Pose.dev+' · '+Pose.fps+' fps'+(tc.val!=null?' · '+Math.round(tc.val)+'°':'');drawSkel(res,tc.ok);return}
+ if(!c)return;
+ if(M.mode==='video'&&M.chalOn&&!M.chal.ok){M.chal.update(L);
   if(M.chal.ok){say('Código verificado');toast('Código verificado ✓')}
-  else if(M.comp){const m=$('#mMsg');m.textContent=M.chal.msg;m.className='m-msg';drawSkel(kp,false);if(tAbs>90){M.chalFail=true;finishMatch()}return}
+  else if(M.comp){const m=$('#mMsg');m.textContent=M.chal.msg;m.className='m-msg';drawSkel(res,false);if(tAbs>90){M.chalFail=true;finishMatch()}return}
   else if(c.armedAt!=null)M.chalOn=false}
  if(M.mode==='video'){if(M.startAbs==null&&c.armedAt!=null){M.startAbs=c.armedAt;SFX.go();say('¡Ya!')}rel=M.startAbs==null?-1:tAbs-M.startAbs}
  else rel=M.state==='run'?tAbs-M.t0/1000:-1;
- const active=rel>=0&&(!M.dur||rel<=M.dur);const ev=c.update(kp,tAbs,active,rel);
- if(ev){const s=c.score();setCount(s);if(ev==='rep'){SFX.rep();vib(35);say(s);const e=$('#mCount');e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),130)}else if(s%10===0){SFX.rep();say(s+' segundos')}}
+ const active=rel>=0&&(!M.dur||rel<=M.dur);const ev=c.update(L,W,tAbs,active,rel);
+ if(ev)scoreEv(ev);
  const m=$('#mMsg');let txt=c.msg;if(M.mode==='video'&&M.startAbs==null&&c.ok)txt='Esperando posición inicial… '+c.msg;if(M.mode==='video'&&M.chalOn&&!M.chal.ok&&!M.comp&&c.armedAt==null)txt=M.chal.msg+' (opcional)';m.textContent=txt;m.className='m-msg '+(c.ok?'ok':'bad');
  $('#mMeter').style.height=Math.round(c.meter*100)+'%';$('#mMeterW').className='m-meter'+(c.ok?' ok':'');
- drawSkel(kp,c.ok)}
-function drawSkel(kp,ok){const cv=mc(),v=mv();const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
- if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!kp||!v.videoWidth)return;
- const s=Math.min(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2;const X=p=>ox+p.x*s,Y=p=>oy+p.y*s;
+ if(cur().set.dbg)$('#mDbg').textContent=Pose.dev+' · '+Pose.fps+' fps'+(c.val!=null?' · '+Math.round(c.val)+'°':'');
+ drawSkel(res,c.ok)}
+function drawSkel(res,ok){const cv=mc(),v=mv();const Wd=cv.clientWidth,Hd=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(Wd*dpr)||cv.height!==Math.round(Hd*dpr)){cv.width=Math.round(Wd*dpr);cv.height=Math.round(Hd*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wd,Hd);if(!res||!v.videoWidth)return;const L=res.L;
+ const s=Math.min(Wd/v.videoWidth,Hd/v.videoHeight),ox=(Wd-v.videoWidth*s)/2,oy=(Hd-v.videoHeight*s)/2;const X=p=>ox+p[0]*s,Y=p=>oy+p[1]*s;
  g.lineWidth=5;g.lineCap='round';g.strokeStyle=ok?'#14d27a':'#ff5a36';
- for(const [a,b] of EDGES){if(kp[a].s<MINS||kp[b].s<MINS)continue;g.beginPath();g.moveTo(X(kp[a]),Y(kp[a]));g.lineTo(X(kp[b]),Y(kp[b]));g.stroke()}
- g.fillStyle='#fff';for(let i=0;i<17;i++){if(kp[i].s<MINS)continue;g.beginPath();g.arc(X(kp[i]),Y(kp[i]),i<5?3:5,0,7);g.fill()}}
-function goManual(){M.mode='manual';$('#mPrep').hidden=true;M.counter=new Counter(M.ex,'normal');M.manual=true;$('#mCount').hidden=false;setCount(0);
+ for(const [a,b] of EDGES){if(L[a][3]<.3||L[b][3]<.3)continue;g.beginPath();g.moveTo(X(L[a]),Y(L[a]));g.lineTo(X(L[b]),Y(L[b]));g.stroke()}
+ g.fillStyle='#fff';for(const i of PTS){if(L[i][3]<.3)continue;g.beginPath();g.arc(X(L[i]),Y(L[i]),i?5:4,0,7);g.fill()}}
+function goManual(){M.mode='manual';$('#mPrep').hidden=true;M.counter=new PoseCounter(M.ex,'normal');M.manual=true;$('#mCount').hidden=false;setCount(0);
  const st=$('#mStage');const b=document.createElement('button');b.className='tap';b.id='mTap';b.textContent=M.ex==='plank'?'Mantén pulsado mientras haces plancha':'Toca en cada repetición';st.appendChild(b);
  if(M.ex==='plank'){const on=()=>{M.hold=true;b.classList.add('hold')},off=()=>{if(M){M.hold=false}b.classList.remove('hold')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(x=>b.addEventListener(x,off))}
  else b.addEventListener('pointerdown',()=>{if(M&&M.state==='run'){const c=M.counter;c.count++;c.times.push(+M.rel.toFixed(2));setCount(c.count);SFX.rep();vib(25)}});
@@ -959,8 +1063,8 @@ function finishMatch(giveUp){if(!M||M.state==='done')return;const P=cur();const 
  const times=c?c.times.filter(t=>t>=0):[];const kind=M.kind;const lvBefore=P.level;
  M.last={kind,ex,dur,ghostOn:M.ghostOn,bot:M.bot,botRp:M.botRp,lvBefore};
  const PC=PACE[ex];let paceBad=false;if(PC&&times.length>=6){const span=times[times.length-1]-times[0];if(span>0&&(times.length-1)/span*60>PC.max)paceBad=true}
- const verified=!manual&&!paceBad&&(M.mode==='live'||(M.mode==='video'&&!!M.vid&&M.vid.ok&&M.chal.ok));
- if(M.comp&&!giveUp&&!verified)return showAnnul(paceBad?'pace':M.mode!=='live'&&(!M.vid||!M.vid.ok)?'video':'code');
+ const verified=!manual&&!paceBad&&(M.mode==='live'||M.mode==='motion'||(M.mode==='video'&&!!M.vid&&M.vid.ok&&M.chal.ok));
+ if(M.comp&&!giveUp&&!verified)return showAnnul(paceBad?'pace':M.mode==='video'&&(!M.vid||!M.vid.ok)?'video':'code');
  if(M.vid&&M.vid.fp&&M.vid.ok)P.vids=(P.vids||[]).concat(M.vid.fp).slice(-60);
  const out={kind,ex,dur,score,manual,ver:verified,paceBad,giveUp:!!giveUp,noStart:M.mode==='video'&&M.startAbs==null,rew:{xp:0,coins:0},ach:[],mediaBefore:pStats(P).media};
  if(verified)P.totals[ex]+=score;P.count[ex]++;P.sessions++;markDay(P);
@@ -1109,7 +1213,7 @@ function vCompete(P){const tot=EXK.reduce((a,e)=>({w:a.w+P.rank[e].w,l:a.l+P.ran
  <section class="sec"><h2 class="t">Juego limpio</h2><div class="card"><ul class="fair">
   <li><b>Código al azar:</b> cada partida te pide un gesto distinto (brazos arriba o sentadillas, de 2 a 4 veces) al empezar a grabar. Prueba que el vídeo es tuyo y de ese momento.</li>
   <li><b>Solo cámara:</b> en competición no se pueden subir vídeos de la galería, y se rechazan los que son anteriores a la partida o ya usados.</li>
-  <li><b>Postura real:</b> en lagartijas tus hombros tienen que bajar de verdad, no solo los codos; en plancha tienes que estar apoyado en antebrazos o manos, no tumbado.</li>
+  <li><b>Postura real:</b> el sensor 3D mide tus codos y caderas desde cualquier ángulo; en flexiones tus hombros tienen que bajar de verdad y en plancha tienes que estar apoyado en antebrazos o manos.</li>
   <li><b>Ritmo humano:</b> si el ritmo es imposible (por ejemplo, un vídeo acelerado), la partida se anula.</li>
   <li>Si algo falla, la partida se anula sin ganar ni perder nada, y puedes repetirla con un código nuevo.</li></ul></div></section>
  <section class="sec"><h2 class="t">Escalera de rangos</h2><div class="ladder">${TIERS.map((T,i)=>{const rp=i*300+150;return `<div class="${maxRp(P)>=i*300?'on':''}">${badge(i*300+(i<6?200:0),48)}<b>${T.n}</b>Rivales: ~${Math.round(e60('pushup',rp))} lag., ~${Math.round(e60('situp',rp))} abd./min</div>`}).join('')}</div>
@@ -1185,7 +1289,7 @@ function botHTML(id){const P=cur(),b=BOTM[id];if(!b)return '';const Ps=PERS[b.pe
  <div class="card" style="display:grid;gap:8px;margin-bottom:12px">${EXK.map(e=>`<div class="row">${badge(botRp(b,e),36)}<b style="flex:1">${EX[e].n}</b><span class="mut" style="font-weight:600">${esc(rankOf(botRp(b,e)).label)}</span></div>`).join('')}</div>
  <div class="lbl">Desafío amistoso (no cambia tu rango)</div><div class="grid3">${EXK.map(e=>`<button class="btn2" data-act="friendly" data-arg="${id}|${e}">${EX[e].n}</button>`).join('')}</div>`}
 function settingsHTML(){const P=cur(),s=P.set;const tg=(k,l)=>`<div class="tog"><span>${l}</span><button class="sw ${s[k]!==false?'on':''}" data-act="set" data-arg="${k}" aria-pressed="${s[k]!==false}" aria-label="${l}"></button></div>`;
- return shHd('Ajustes')+`<div class="card">${tg('sound','Sonidos')}${tg('voice','Voz que cuenta las repeticiones')}${tg('vib','Vibración')}${tg('chat','Mensajes de los rivales durante la partida')}
+ return shHd('Ajustes')+`<div class="card">${tg('sound','Sonidos')}${tg('voice','Voz que cuenta las repeticiones')}${tg('vib','Vibración')}${tg('chat','Mensajes de los rivales durante la partida')}${tg('dbg','Mostrar datos del sensor (fps y ángulo)')}
  <div class="lbl">Cámara para el modo en vivo</div><div class="chips"><button class="chip ${s.cam==='user'?'on':''}" data-act="cam" data-arg="user">Frontal</button><button class="chip ${s.cam==='environment'?'on':''}" data-act="cam" data-arg="environment">Trasera</button></div>
  <div class="lbl">Exigencia en entrenamiento libre</div><div class="chips">${Object.keys(SENS).map(k=>`<button class="chip ${s.sens===k?'on':''}" data-act="sens" data-arg="${k}">${SENS[k].n}</button>`).join('')}</div></div>
  <h3 style="font-size:22px;margin:18px 0 8px">Guardado</h3><div class="card"><p style="margin-top:0">${remoteOK?'Tu progreso se guarda automáticamente en tu cuenta de Claude, en cada serie y cada cambio.':'Tu progreso se guarda automáticamente en este dispositivo, en cada serie y cada cambio.'}</p>
@@ -1223,7 +1327,8 @@ const A={
  sens:k=>{cur().set.sens=k;save();if(!$('#sheet').hidden)reSheet(settingsHTML());render()},
  'tr-go':()=>{const t=cur().set.tr;openMatch({kind:'train',ex:t.ex,dur:t.dur,ghostOn:t.ghost})},
  claim:i=>{const P=cur(),m=P.daily.ms[+i],D=MDEF[m.id];if(m.c||m.p<D.goal)return;m.c=true;P.coins+=D.rw;const lv=addXP(P,Math.round(D.rw/2));checkAch(P);save();SFX.coin();toast('+'+D.rw+' monedas'+(lv.up?' · ¡Subiste de nivel!':''));render()},
- 'm-quit':async()=>{if(M&&(M.state==='run'||M.state==='countdown')&&(M.kind==='ranked'||M.kind==='tour')){if(!await ask('¿Salir de la partida? Contará como derrota.','Salir'))return;finishMatch(true);return}if(M&&(M.state==='run'||M.state==='countdown')){finishMatch(true);return}closeMatch();render()},
+ 'm-start':()=>startRun(),'m-motion':()=>goMotion(),
+ 'm-quit':async()=>{if(M&&M.state==='check'){closeMatch();render();return}if(M&&(M.state==='run'||M.state==='countdown')&&(M.kind==='ranked'||M.kind==='tour')){if(!await ask('¿Salir de la partida? Contará como derrota.','Salir'))return;finishMatch(true);return}if(M&&(M.state==='run'||M.state==='countdown')){finishMatch(true);return}closeMatch();render()},
  'm-end':()=>{if(!M)return;if(M.kind==='ranked'||M.kind==='tour'){ask('¿Rendirte? Contará como derrota.','Rendirme').then(ok=>ok&&finishMatch(true))}else finishMatch(true)},
  'm-live':()=>goLive(),'m-analyze':()=>analyze(),'m-manual':()=>goManual(),'m-reload':()=>{Pose.load().catch(()=>{});updLoad()},
  'm-speed':s=>{cur().set.speed=+s;save();renderPrep()},
@@ -1271,7 +1376,7 @@ for(const id of ['fRec','fUp'])$('#'+id).addEventListener('change',e=>{const f=e
 document.addEventListener('click',e=>{const l=e.target.closest('label[for="fRec"],label[for="fUp"]');if(l&&M)M.pickAt=Date.now()},true);
 mv().addEventListener('click',()=>{const v=mv();if(M&&M.mode==='video'&&M.state==='run'&&v.paused&&!v.ended)v.play().catch(()=>{})});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
-window.__acf={Counter,BotSim,ROSTER,PERS,rankOf,pStats,bStats,e60,quickRun,get ST(){return ST},openMatch,finishMatch,get M(){return M},Pose};
+window.__acf={PoseCounter,MotionCounter,BotSim,ROSTER,PERS,rankOf,pStats,bStats,e60,quickRun,get ST(){return ST},openMatch,finishMatch,get M(){return M},Pose};
 
 // ================= arranque =================
 function start(d){const loc=(()=>{try{return JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){return null}})();if(valid(loc))adopt(loc);

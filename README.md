@@ -1,8 +1,8 @@
 # AllcomFit
 
-App de fitness competitiva: lagartijas, abdominales y plancha contadas por la cámara con un sensor de pose (MoveNet). Clasificatorias contra rivales con personalidad, de Bronce a Olímpico, torneos, cartas con media y mucha personalización.
+App de fitness competitiva: lagartijas, abdominales y plancha contadas por la cámara. Partidas en vivo contra gente real (o bots si no hay nadie), 2v2 con un amigo, torneos en vivo, comunidad con quién está en línea, de Bronce a Olímpico, cartas con media y mucha personalización.
 
-**Jugar:** https://clememarin.github.io/allcom-fit/
+**Jugar:** https://clememarin.github.io/Allcom-Fit/
 
 ## Instalar en el teléfono
 
@@ -16,10 +16,19 @@ Funciona sin conexión después de abrirla una vez. El progreso se guarda en el 
 - **Cuentas en el teléfono:** cada persona entra con usuario y contraseña (sin correo). La contraseña se guarda cifrada con PBKDF2. Puede haber varias cuentas en un teléfono.
 - **Administrador:** la primera cuenta con contraseña administra las demás: cambiar contraseñas, eliminar cuentas y copiar todas las cuentas a otro teléfono.
 - **Amigos:** cada cuenta tiene una tarjeta de amigo que se comparte por enlace; las cuentas del mismo teléfono se agregan directamente.
-- **Batallas en vivo:** dos teléfonos con la cámara en vivo a la vez. Se crea una sala (código de 8 letras o enlace), los dos tocan «¡Estoy listo!» y empieza la cuenta atrás sincronizada, con el marcador de los dos en directo, reacciones y revancha. Los mensajes viajan cifrados (AES-GCM) por servidores MQTT públicos gratuitos (EMQX, HiveMQ, Mosquitto y Eclipse, todos a la vez).
+- **Salas en vivo (2 a 8 jugadores):** todos con la cámara a la vez. Cuando todos tocan «¡Estoy listo!» empieza la cuenta atrás sincronizada, con marcador en directo, reacciones y revancha. Los mensajes viajan cifrados (AES-GCM) por servidores MQTT públicos gratuitos (EMQX, HiveMQ, Mosquitto y Eclipse, todos a la vez).
 - **Retos por turnos:** haces una serie verificada y mandas el reto por enlace; tu amigo juega contra tu marca y te devuelve su resultado.
 - **Elo y rango:** cada ejercicio tiene su Elo. Clasificatorias, amistosos, torneos, batallas y retos lo cambian y dan puntos de rango. Los torneos dan títulos exclusivos al campeón y al finalista.
 - **Extras:** planes de entrenamiento, racha diaria con protector, cofre diario, más logros, foto de perfil, colores de la app y vitrina de logros.
+
+## Jugar con gente real (sin servidor propio)
+
+- **Comunidad:** lista de todos los jugadores, primero los que están en línea, con buscador, perfil público, ranking mundial y bloqueo. Cada cuenta tiene una llave propia (ECDSA P-256) y su presencia va firmada: nadie puede hacerse pasar por otro. Solo se publica nombre, avatar, país y rango (nunca fotos). Se puede ocultar en Ajustes.
+- **Partida rápida y clasificatorias:** buscan un rival real de tu Elo. Si no hay nadie buscando, en unos segundos juegas contra un bot.
+- **Retos directos:** desde el perfil de alguien en línea le llega la invitación al instante.
+- **Grupos 2v2:** armas un dúo con un amigo y juegan batallas o torneos 2v2. Los compañeros ven la cámara del otro (WebRTC directo entre teléfonos; si la red no lo permite, fotos pequeñas por la sala). La cámara nunca se muestra a desconocidos.
+- **Torneos en vivo:** al inscribirte se buscan jugadores para tu cuadro; las rondas se juegan a la vez y los lugares vacíos los ocupan bots.
+- **Bots realistas:** nombres y usuarios reales de varios países, ritmo humano (series con respiros, cansancio) y siempre marcados como bot.
 
 ## Sensores
 
@@ -28,3 +37,5 @@ Funciona sin conexión después de abrirla una vez. El progreso se guarda en el 
 - **Vídeo:** analiza un vídeo grabado fotograma a fotograma.
 
 Archivos del sensor en `mp/`: `@mediapipe/tasks-vision` 0.10.35 y los modelos `pose_landmarker_full` y `pose_landmarker_lite`.
+
+Fuentes en `fonts/`: Barlow y Barlow Condensed (SIL Open Font License 1.1).

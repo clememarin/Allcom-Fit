@@ -13,7 +13,7 @@ Funciona sin conexión después de abrirla una vez. El progreso se guarda en el 
 
 ## Sensores
 
-- **Cámara en vivo:** MediaPipe Pose Landmarker (Google, Apache-2.0), 33 puntos del cuerpo en 3D. Cuenta de frente o de lado, con umbrales que se adaptan a cada persona.
+- **Cámara en vivo:** MediaPipe Pose Landmarker (Google, Apache-2.0) encuentra tu cuerpo y la app sigue el centro de tus hombros. Una flexión cuenta cuando bajas y vuelves a subir; un abdominal, cuando subes y vuelves a bajar. No mide ángulos ni necesita ver brazos o piernas: basta con la cabeza y los hombros. La escala se calcula con las partes del cuerpo que se ven, y la gravedad del teléfono indica dónde es «arriba» aunque esté de lado. Sentadillas y caminar no cuentan.
 - **Sensor de movimiento:** el acelerómetro del teléfono (en la espalda para flexiones y plancha, en el pecho para abdominales). No necesita cámara.
 - **Vídeo:** analiza un vídeo grabado fotograma a fotograma.
 

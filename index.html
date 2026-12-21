@@ -325,6 +325,7 @@ input,select,textarea{font:16px Barlow,system-ui,sans-serif;color:var(--ink);bac
 .chk b.ok{color:#14d27a}
 .chk span{font-size:14px;opacity:.9}
 .dbg{position:absolute;right:30px;bottom:8px;font:600 11px Barlow,sans-serif;opacity:.6;z-index:2}
+@media (orientation:landscape) and (max-height:520px){.m-top{padding:4px 10px}.m-x{width:36px;height:36px}.m-timer{font-size:28px}.m-count{font-size:64px}.m-cd{font-size:110px}.m-prep h2{font-size:24px}.chk{bottom:6px;left:8px;right:auto;width:40%;padding:8px 12px;font-size:13px}.chk .btn{padding:10px}}
 .m-count,.m-msg,.m-meter,.bub{z-index:2}
 .mo{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#2b39f0 0,#0b0d24 70%)}
 .mo[hidden]{display:none}
@@ -735,9 +736,10 @@ function pickRival(ex,rp){const P=cur();const L=ROSTER.map(b=>({b,d:Math.abs(bot
 // ===== AllcomFit sensor core: conteo con MediaPipe Pose (3D) y con sensor de movimiento =====
 // Landmarks: L[i] = [x_px, y_px, z, visibility] (imagen), W[i] = [x, y, z] (mundo, metros, y hacia abajo)
 const SENS = {
- relajada:{n:'Relajada',pu:{down:125,up:130,amp:25,drop:.9},su:{up:100,rest:105,amp:25},pl:{line:140,tilt:40},mo:{amp:.05,ang:30}},
- normal:{n:'Normal',pu:{down:115,up:135,amp:30,drop:.85},su:{up:90,rest:110,amp:30},pl:{line:150,tilt:50},mo:{amp:.07,ang:40}},
- estricta:{n:'Estricta',pu:{down:100,up:145,amp:45,drop:.75},su:{up:75,rest:118,amp:40},pl:{line:160,tilt:60},mo:{amp:.1,ang:55}}
+ // amp: cuánto tienen que moverse los hombros (metros) para contar una repetición
+ relajada:{n:'Relajada',amp:{pushup:.06,situp:.05},mo:{amp:.05,ang:30}},
+ normal:{n:'Normal',amp:{pushup:.09,situp:.07},mo:{amp:.07,ang:40}},
+ estricta:{n:'Estricta',amp:{pushup:.14,situp:.13},mo:{amp:.1,ang:55}}
 };
 const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len:a=>Math.hypot(a[0],a[1],a[2]),mid:(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]};
 function ang3(a,b,c){const u=V3.sub(a,b),v=V3.sub(c,b),d=V3.len(u)*V3.len(v);return d?Math.acos(Math.max(-1,Math.min(1,V3.dot(u,v)/d)))*180/Math.PI:180}
@@ -748,60 +750,89 @@ function sideAngle(L,W,tri,minV=.3){let s=0,w=0;for(const [a,b,c] of tri){const 
 function torsoFromVertical(L,W){if(Math.max(visOf(L,23),visOf(L,24))<.25||Math.max(visOf(L,11),visOf(L,12))<.3)return null;const v=V3.sub(V3.mid(W[23],W[24]),V3.mid(W[11],W[12]));const n=V3.len(v);return n?Math.acos(Math.min(1,Math.abs(v[1])/n))*180/Math.PI:null}
 function bestSide(L,idx){let best=null,bv=-1;for(const side of idx){const v=Math.min(...side.map(i=>visOf(L,i)));if(v>bv){bv=v;best=side}}return{side:best,v:bv}}
 
+// ===== Contador por movimiento =====
+// No mide ángulos: sigue el centro de tus hombros. Una repetición = alejarte de tu posición
+// inicial lo suficiente y volver. Funciona aunque no se vean brazos ni piernas, desde cualquier ángulo.
+// Escala: largo de los segmentos visibles del cuerpo -> píxeles por metro.
+const SEGS=[[11,12,.34],[23,24,.24],[11,13,.29],[12,14,.29],[13,15,.25],[14,16,.25],[11,23,.5],[12,24,.5],[23,25,.42],[24,26,.42],[25,27,.4],[26,28,.4]];
+const HEADSEGS=[[0,7,.11],[0,8,.11],[7,8,.15]];
+const median=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:null};
 class PoseCounter{
- constructor(ex,sens){this.ex=ex;this.th=SENS[sens]||SENS.normal;this.count=0;this.phase='wait';this.armedAt=null;this.lastRep=-9;this.ema={};this.hold=0;this.okE=0;this.run=0;this.lastT=null;this.times=[];this.meter=0;this.msg='Colócate frente a la cámara';this.ok=false;this.lastSec=0;this.seen=0;
-  this.hi=ex==='situp'?130:160;this.lo=ex==='situp'?65:90;this.peak=null;this.trough=null;this.rUp=null;this.rMin=null;this.val=null}
+ constructor(ex,sens){const S=SENS[sens]||SENS.normal;this.ex=ex;this.thM=(S.amp&&S.amp[ex])||.07;
+  this.count=0;this.hold=0;this.times=[];this.lastRep=-9;this.lastSec=0;this.armedAt=null;this.seen=0;this.miss=0;this.ok=false;this.meter=0;this.val=null;
+  this.msg='Colócate frente a la cámara';this.ppmA=[];this.ppm=null;this.p=null;this.hist=[];this.spd=0;this.lastT=null;
+  this.amps=[];this.s=0;this.pp=null;this.ph=null;this.ax=null;this.dir=0;this.hiV=0;this.loV=0;this.lastPk=null;this.lastVl=null;this.cy={um:0,upr:0,hmin:1e9,hmax:-1e9};this.armT=0;this.seenT=null;this.up=null;this.okE=0;this.run=0;this.rejects=0}
  score(){return this.ex==='plank'?Math.floor(this.hold):this.count}
- sm(k,v,a=.5){this.ema[k]=this.ema[k]==null?v:this.ema[k]+(v-this.ema[k])*a;return this.ema[k]}
- lost(msg){this.ok=false;this.msg=msg;this.seen=Math.max(0,this.seen-1);return null}
- rep(t,rel,active){if(!active||t-this.lastRep<(this.ex==='pushup'?.5:.55))return null;this.lastRep=t;this.count++;this.times.push(+rel.toFixed(2));return 'rep'}
- visible(L){const need=[11,12,23,24];return need.filter(i=>visOf(L,i)>.3).length>=2}
- update(L,W,t,active,rel){const dt=this.lastT==null?0:Math.max(0,Math.min(.3,t-this.lastT));this.lastT=t;const th=this.th;
-  if(!L)return this.lost('No te veo: aléjate o ajusta la cámara para que se vea tu cuerpo entero');
-  if(!this.visible(L))return this.lost('No te veo bien: que se vean tus hombros y caderas');
-  this.seen=Math.min(30,this.seen+1);
-  if(this.ex==='pushup')return this.pushup(L,W,t,active,rel);
-  if(this.ex==='situp')return this.situp(L,W,t,active,rel);
-  return this.plank(L,W,t,dt,active)}
- pushup(L,W,t,active,rel){const T=this.th.pu;
-  const raw=sideAngle(L,W,[[11,13,15],[12,14,16]]);if(raw==null)return this.lost('Necesito ver tus brazos: hombros, codos y muñecas');
-  const a=this.sm('a',raw,.7);this.val=a;
-  // hombros respecto a muñecas (imagen), normalizado por el largo del brazo
-  const {side}=bestSide(L,[[11,13,15],[12,14,16]]);const [s,e,w]=side;const arm=Math.hypot(L[s][0]-L[e][0],L[s][1]-L[e][1])+Math.hypot(L[e][0]-L[w][0],L[e][1]-L[w][1])||1;
-  const r=this.sm('r',(L[w][1]-L[s][1])/arm,.7);
-  const tv=torsoFromVertical(L,W);
-  if(tv!=null&&tv<40){this.ok=false;this.msg='Ponte en posición de flexión';return null}
-  const span=Math.max(20,this.hi-this.lo);const downThr=Math.min(T.down,this.lo+.5*span);let upThr=Math.min(T.up,this.lo+.78*span);if(upThr<downThr+12)upThr=downThr+12;
-  this.meter=Math.max(0,Math.min(1,(this.hi-a)/Math.max(10,this.hi-downThr)));this.ok=true;
-  if(this.phase==='wait'){if(a>upThr){this.phase='up';this.armedAt=t;this.peak=a;this.rUp=r;this.msg='¡Listo! Baja'}else this.msg='Estira los brazos para empezar';return null}
-  if(this.phase==='up'){this.peak=Math.max(this.peak,a);if(a>upThr)this.rUp=this.rUp==null?r:this.rUp*.8+r*.2;
-   if(a<downThr){if(this.rUp!=null&&r>this.rUp*T.drop&&this.rUp>.25){this.ok=false;this.msg='Baja el pecho, no solo los codos';return null}
-    this.phase='down';this.trough=a;this.hi=this.hi*.7+this.peak*.3;this.msg='¡Sube!'}
-   else this.msg=a<upThr-5?'Un poco más abajo':'Baja';return null}
-  this.trough=Math.min(this.trough,a);
-  if(a>upThr){this.phase='up';this.peak=a;if(a-this.trough>=T.amp){this.lo=this.lo*.7+this.trough*.3;this.msg='¡Bien!';return this.rep(t,rel,active)}this.msg='Baja un poco más la próxima';return null}
-  this.msg='¡Sube!';return null}
- situp(L,W,t,active,rel){const T=this.th.su;
-  const raw=sideAngle(L,W,[[11,23,25],[12,24,26]]);if(raw==null)return this.lost('Necesito ver hombros, caderas y rodillas');
-  const a=this.sm('a',raw,.7);this.val=a;const tv=torsoFromVertical(L,W);
-  const span=Math.max(20,this.hi-this.lo);const upThr=Math.min(T.up,this.hi-.6*span);let restThr=Math.max(T.rest,this.lo+.75*span);if(restThr<upThr+15)restThr=upThr+15;
-  const lying=a>restThr&&(tv==null||tv>45);
-  this.meter=Math.max(0,Math.min(1,(this.hi-a)/Math.max(10,this.hi-upThr)));this.ok=true;
-  if(this.phase==='wait'){if(lying){this.phase='down';this.armedAt=t;this.peak=a;this.msg='¡Listo! Sube'}else this.msg='Túmbate boca arriba con las rodillas dobladas';return null}
-  if(this.phase==='down'){this.peak=Math.max(this.peak,a);
-   if(a<upThr){this.phase='up';this.trough=a;this.hi=this.hi*.7+this.peak*.3;if(this.peak-a>=T.amp){this.msg='¡Bien! Vuelve abajo';return this.rep(t,rel,active)}this.msg='Sube un poco más';return null}
-   this.msg=a<upThr+12?'¡Un poco más!':'Sube';return null}
-  this.trough=Math.min(this.trough,a);if(lying){this.phase='down';this.peak=a;this.lo=this.lo*.7+this.trough*.3;this.msg='Sube'}else this.msg='Apoya la espalda';return null}
- plank(L,W,t,dt,active){const T=this.th.pl;
-  const sides=[[11,23,27,13,15],[12,24,28,14,16]];const {side,v}=bestSide(L,sides.map(s=>s.slice(0,2)));const S=sides[side[0]===11?0:1];
-  const [sh,hp,an,el,wr]=S;const endI=visOf(L,an)>.2?an:(visOf(L,an===27?25:26)>.2?(an===27?25:26):null);
-  if(endI==null)return this.lost('Necesito ver tus pies o rodillas');
-  const line=this.sm('l',ang3(W[sh],W[hp],W[endI]),.5);this.val=line;const tv=torsoFromVertical(L,W);
-  const ua=Math.max(.05,V3.len(V3.sub(W[sh],W[el])));const raised=(visOf(L,el)>.2&&W[el][1]-W[sh][1]>ua*.45)||(visOf(L,wr)>.2&&W[wr][1]-W[sh][1]>ua*.9);
-  const legV=Math.max(visOf(L,an),visOf(L,an===27?25:26));const good=(legV<.5?true:line>=T.line)&&(tv==null||tv>=T.tilt)&&raised;this.legsHidden=legV<.5;
-  this.okE+=((good?1:0)-this.okE)*.35;this.ok=this.okE>.5;this.meter=Math.max(0,Math.min(1,(line-115)/(T.line-115)));
-  if(this.ok){this.run+=dt;if(this.armedAt==null&&this.run>=.3)this.armedAt=t;if(active)this.hold+=dt;this.msg=this.legsHidden?'¡Aguanta! (de lado te mido mejor la cadera)':'Postura correcta: ¡aguanta!'}
-  else{this.run=0;this.msg=!raised?'Apóyate en antebrazos o manos, no te tumbes':(tv!=null&&tv<T.tilt)?'Ponte en plancha: cuerpo horizontal':'Alinea la cadera con hombros y pies'}
+ // aprende la escala y la amplitud típica de las repeticiones de prueba
+ learn(o){if(!o)return;this.ppmA=o.ppmA.slice(-45);this.ppm=o.ppm;this.amps=o.amps.slice(-5)}
+ upv(){const u=this.up;return u&&isFinite(u[0])&&isFinite(u[1])?u:[0,-1]}
+ scale(L){for(const [segs,mv] of [[SEGS,.5],[SEGS,.2],[HEADSEGS,.3]]){const r=[];
+   for(const [a,b,m] of segs){if(L[a][3]<mv||L[b][3]<mv)continue;const d=Math.hypot(L[a][0]-L[b][0],L[a][1]-L[b][1]);if(d>0)r.push(d/m)}
+   if(r.length){r.sort((x,y)=>y-x);return r.length>=3?r[1]:r[0]}}
+  return null}
+ lost(msg){this.ok=false;this.msg=msg;this.seen=Math.max(0,this.seen-1);this.meter=0;return null}
+ rep(t,rel,active){if(!active||t-this.lastRep<.45)return null;this.lastRep=t;this.count++;this.times.push(+rel.toFixed(2));return 'rep'}
+ update(L,W,t,active,rel){const dt=this.lastT==null?0:Math.max(0,Math.min(.3,t-this.lastT));this.lastT=t;
+  if(!L){if(++this.miss>5)return this.lost('No te veo: aléjate un poco o mueve el teléfono');return null}
+  const vS=Math.max(L[11][3],L[12][3]),vH=Math.max(L[0][3],L[7][3],L[8][3]);
+  if(vS<.1&&vH<.1){if(++this.miss>5)return this.lost('Que se vean al menos tu cabeza y tus hombros');return null}
+  const sc=this.scale(L);if(sc){this.ppmA.push(sc);if(this.ppmA.length>45)this.ppmA.shift();this.ppm=median(this.ppmA)}
+  const ppm=this.ppm;if(!ppm)return this.lost('Acércate un poco a la cámara');
+  let px,py;if(vS>=.05){px=(L[11][0]+L[12][0])/2;py=(L[11][1]+L[12][1])/2}else{px=L[0][0];py=L[0][1]}
+  // descarta saltos imposibles (detección equivocada en un fotograma)
+  if(this.p&&this.miss<3&&Math.hypot(px-this.p[0],py-this.p[1])/ppm>.6){this.miss++;return null}
+  this.miss=0;this.seen=Math.min(30,this.seen+1);if(this.seenT==null)this.seenT=t;
+  const k=dt?1-Math.exp(-dt/.08):1;this.p=this.p?[this.p[0]+(px-this.p[0])*k,this.p[1]+(py-this.p[1])*k]:[px,py];
+  this.hist.push([t,this.p[0],this.p[1]]);while(this.hist.length>2&&t-this.hist[1][0]>=.35)this.hist.shift();
+  const h0=this.hist[0];this.spd=t-h0[0]>.05?Math.hypot(this.p[0]-h0[1],this.p[1]-h0[2])/ppm/(t-h0[0]):0;
+  const vHip=Math.max(L[23][3],L[24][3]);const hip=vHip>=.3?[(L[23][0]+L[24][0])/2,(L[23][1]+L[24][1])/2]:null;
+  // ¿torso de pie? (eje del torso alineado con la vertical y sin escorzo)
+  let upr=null;if(hip&&vS>=.3){const tx=px-hip[0],ty=py-hip[1],n=Math.hypot(tx,ty),u=this.upv();if(n>0)upr=Math.abs(tx*u[0]+ty*u[1])/n>.8&&n/ppm>.3}
+  this.upr=upr;
+  if(this.ex==='plank')return this.plank(L,t,dt,active,upr,ppm);
+  return this.reps(t,dt,active,rel,hip,upr,ppm)}
+ // Señal 1D: altura de los hombros a lo largo del eje principal del movimiento (orientado hacia arriba).
+ // Se integra el desplazamiento, así los cambios de eje no producen saltos.
+ reps(t,dt,active,rel,hip,upr,ppm){const pu=this.ex==='pushup',P=this.p,up=this.upv();
+  if(this.pp&&dt){const dx=P[0]-this.pp[0],dy=P[1]-this.pp[1];
+   // eje: la vertical real (gravedad del teléfono) o, si no hay dato, la vertical de la imagen
+   const ax=up;
+   this.ax=ax;this.s+=dx*ax[0]+dy*ax[1]}
+  this.pp=P.slice();this.ph=hip?hip.slice():null;
+  if(this.armedAt==null){this.armT=upr===true?0:this.armT+dt;if(this.armT>=.5)this.armedAt=t}
+  const typ=(median(this.amps)||0)*ppm,h=Math.max(this.thM*ppm,.3*typ),s=this.s,Cy=this.cy;
+  if(upr!=null){Cy.um++;if(upr)Cy.upr++}if(hip&&this.ax){const hy=hip[0]*this.ax[0]+hip[1]*this.ax[1];Cy.hmin=Math.min(Cy.hmin,hy);Cy.hmax=Math.max(Cy.hmax,hy)}
+  let ev=null,amp=0;
+  if(this.dir===0){this.hiV=Math.max(this.hiV,s);this.loV=Math.min(this.loV,s);
+   if(this.hiV-s>=h){this.dir=-1;this.lastPk=this.hiV;this.loV=s}else if(s-this.loV>=h){this.dir=1;this.lastVl=this.loV;this.hiV=s}}
+  else if(this.dir<0){if(s<this.loV)this.loV=s;if(s-this.loV>=h){amp=this.lastPk!=null?this.lastPk-this.loV:0;this.lastVl=this.loV;this.dir=1;this.hiV=s;ev='min'}}
+  else{if(s>this.hiV)this.hiV=s;if(this.hiV-s>=h){amp=this.lastVl!=null?this.hiV-this.lastVl:0;this.lastPk=this.hiV;this.dir=-1;this.loV=s;ev='max'}}
+  // medidor y mensajes
+  const goal=Math.max(h,.8*typ);
+  if(pu){const top=this.dir<0?this.lastPk:this.hiV;const depth=top-s;this.val=depth/ppm*100;this.meter=Math.max(0,Math.min(1,depth/goal))}
+  else{const bot=this.dir>0?this.lastVl:this.loV;const hgt=s-bot;this.val=hgt/ppm*100;this.meter=Math.max(0,Math.min(1,hgt/goal))}
+  this.ok=true;
+  let out=null;
+  if(ev===(pu?'min':'max')){let bad=null;
+   if(amp<h*.99)bad='';
+   else if(pu&&Cy.um>=3&&Cy.upr/Cy.um>.5)bad='Eso no parece una flexión: manos y pies en el suelo';
+   else if(!pu&&Cy.hmax-Cy.hmin>.75*amp)bad='Mantén la cadera apoyada en el suelo';
+   if(bad){this.rejects++;this.badT=t;this.msg=bad}
+   else if(bad==null){this.amps.push(amp/ppm);if(this.amps.length>6)this.amps.shift();out=this.rep(t,rel,active);if(out)this.goodT=t}
+   this.cy={um:0,upr:0,hmin:1e9,hmax:-1e9}}
+  if(t-(this.badT??-9)<1.5){this.ok=false;return out}
+  if(t-(this.goodT??-9)<.6)this.msg='¡Bien!';
+  else if(pu)this.msg=this.dir>0?'Baja':this.meter>=1?'¡Sube!':this.meter>.45?'Un poco más abajo':'Baja';
+  else this.msg=this.dir<0?'Sube':this.meter>=1?'¡Ahora baja!':this.meter>.45?'Sube un poco más':'Sube';
+  return out}
+ plank(L,t,dt,active,upr,ppm){const u=this.upv();
+  // apoyado en antebrazos o manos: hombros por encima de codos o muñecas (si se ven)
+  const sh=[(L[11][0]+L[12][0])/2,(L[11][1]+L[12][1])/2];let raised=null;
+  if(Math.abs(u[1])>.7)for(const j of [13,14,15,16]){if(L[j][3]<.4)continue;const hgt=((sh[0]-L[j][0])*u[0]+(sh[1]-L[j][1])*u[1])/ppm;if(hgt>.1){raised=true;break}if(raised==null)raised=false}
+  const still=this.spd<.2;const good=upr!==true&&raised!==false&&still;
+  this.okE+=((good?1:0)-this.okE)*(dt?1-Math.exp(-dt/.25):.3);this.ok=this.okE>.5;this.meter=this.okE;this.val=null;
+  if(this.ok){this.run+=dt;if(this.armedAt==null&&this.run>=.3)this.armedAt=t;if(active)this.hold+=dt;this.msg='¡Aguanta!'}
+  else{this.run=0;this.msg=upr===true?'Ponte en plancha: cuerpo horizontal':raised===false?'Apóyate en antebrazos o manos':'Quédate quieto en la plancha'}
   const s=Math.floor(this.hold);if(s>this.lastSec){this.lastSec=s;return 'sec'}return null}
 }
 
@@ -861,6 +892,15 @@ const Pose={lm:null,loading:null,prog:0,ptxt:'',err:null,lastTs:0,dev:'',fps:0,f
   if(!r||!r.landmarks||!r.landmarks.length)return null;const w=video.videoWidth,h=video.videoHeight;
   return {L:r.landmarks[0].map(p=>[p.x*w,p.y*h,p.z,p.visibility==null?1:p.visibility]),W:r.worldLandmarks[0].map(p=>[p.x,p.y,p.z])}}
 };
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// gravedad del teléfono -> dirección "arriba" dentro de la imagen de la cámara (sirve aunque el teléfono esté de lado)
+function gravStart(){if(!M||M.onGrav)return;
+ const go=()=>{if(!M||M.onGrav)return;M.onGrav=e=>{const a=e.accelerationIncludingGravity;if(!M||!a||a.x==null)return;const g=[a.x,a.y,a.z];M.grav=M.grav?M.grav.map((v,i)=>v+(g[i]-v)*.15):g};addEventListener('devicemotion',M.onGrav)};
+ try{if(IOS&&window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});else if('DeviceMotionEvent' in window)go()}catch(e){}}
+function gravUp(){const g=M&&M.grav;if(!g)return null;
+ const an=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;let gx=g[0],gy=g[1];if(IOS){gx=-gx;gy=-gy}
+ const sx=gx*Math.cos(an)-gy*Math.sin(an),sy=gx*Math.sin(an)+gy*Math.cos(an),n=Math.hypot(sx,sy);if(n<4)return null;
+ let u=[(M.facing==='environment'?1:-1)*sx/n,-sy/n];if(u[1]>.5)u=[-u[0],-u[1]];return u}
 function updLoad(){const e=$('#mLoad');if(!e)return;
  if(Pose.err){e.innerHTML=`<div class="warn">No se pudo cargar el sensor: ${esc(Pose.err)}. Revisa tu conexión y vuelve a intentarlo. Mientras, puedes usar el <b>sensor de movimiento</b>.</div><button class="btn2 sm" data-act="m-reload" style="margin-top:8px">Reintentar</button>`;return}
  e.innerHTML=`<div>${esc(Pose.ptxt||'Sensor en espera')}</div><div class="bar"><i style="width:${Math.round(Pose.prog*100)}%"></i></div>`}
@@ -909,9 +949,9 @@ function openMatch(cfg){const P=cur();ac();
  Pose.load().catch(()=>{});
 }
 function renderPrep(extra=''){const e=$('#mPrep');e.hidden=false;const ex=M.ex,P=cur();
- const tips={pushup:'Apoya el teléfono en el suelo o contra algo, a 1,5–2,5 m, que se vea tu <b>cuerpo entero</b>. Funciona de frente o de lado.',
-  situp:'Teléfono en el suelo a 1,5–2 m, mejor <b>de lado</b>, que se vea tu cuerpo entero. Rodillas flexionadas.',
-  plank:'Teléfono en el suelo a 1,5–2 m, <b>de lado</b> y con tu cuerpo entero a la vista. El tiempo corre mientras la postura es correcta.'}[ex];
+ const tips={pushup:'Apoya el teléfono en el suelo o contra algo, a 1–2 m. Basta con que se vean <b>tu cabeza y tus hombros</b>: cuento cada vez que bajas y vuelves a subir. De frente o de lado, en vertical u horizontal.',
+  situp:'Teléfono en el suelo a 1–2 m, de lado o desde tus pies. Basta con que se vean <b>tu cabeza y tus hombros</b>: cuento cada vez que subes y vuelves a bajar. Valen abdominales cortos.',
+  plank:'Teléfono en el suelo a 1–2 m, mejor de lado. Basta con que se vea tu parte de arriba. El tiempo corre mientras estás quieto en plancha.'}[ex];
  const motionTip={pushup:'Pon el teléfono plano en tu espalda, entre los omóplatos (o en un bolsillo ajustado del pecho).',situp:'Túmbate y sujeta el teléfono contra el pecho con los brazos cruzados.',plank:'Pon el teléfono plano en tu espalda baja y mantén la plancha.'}[ex];
  const opp=M.bot?`<div class="vs" style="margin:12px 0">${meCard(P,118,rankOf(P.rank[ex].rp).label)}<span class="vsx num">VS</span>${botCard(M.bot,118,rankOf(M.botRp).label)}</div><p style="text-align:center"><span class="tagp">${esc(PERS[M.bot.pers].n)}</span> ${esc(PERS[M.bot.pers].d)}</p>`:'';
  const dtxt=M.dur?`${M.dur} s`:'sin límite';
@@ -940,9 +980,9 @@ function renderRace(me,op){if(M.rc&&M.rc[0]===me&&M.rc[1]===op)return;M.rc=[me,o
  const b=$('#rbOp');if(b){b.style.width=clamp(op/max*100,0,100)+'%';$('#rsOp').textContent=op}}
 function renderCtl(){const c=$('#mCtl');if(M.state==='run'||M.state==='countdown')c.innerHTML=`<button class="btn2" data-act="m-end">${M.kind==='train'||M.kind==='friendly'?'Terminar':'Rendirse'}</button>`;else c.innerHTML=''}
 function clearCanvas(){const c=mc();const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height)}
-function stopMedia(){if(!M)return;cancelAnimationFrame(M.raf);clearInterval(M.cdT);clearTimeout(M.bubTo);wakeOff();if(M.onMotion){removeEventListener('devicemotion',M.onMotion);M.onMotion=null}$('#mChk').hidden=true;$('#mMo').hidden=true;$('#mDbg').textContent='';if(M.stream){M.stream.getTracks().forEach(t=>t.stop());M.stream=null}const v=mv();try{v.pause()}catch(e){}if(M.url){URL.revokeObjectURL(M.url);M.url=null}v.removeAttribute('src');v.srcObject=null;try{v.load()}catch(e){}}
+function stopMedia(){if(!M)return;cancelAnimationFrame(M.raf);clearInterval(M.cdT);clearTimeout(M.bubTo);wakeOff();if(M.onMotion){removeEventListener('devicemotion',M.onMotion);M.onMotion=null}if(M.onGrav){removeEventListener('devicemotion',M.onGrav);M.onGrav=null}M.grav=null;$('#mChk').hidden=true;$('#mMo').hidden=true;$('#mDbg').textContent='';if(M.stream){M.stream.getTracks().forEach(t=>t.stop());M.stream=null}const v=mv();try{v.pause()}catch(e){}if(M.url){URL.revokeObjectURL(M.url);M.url=null}v.removeAttribute('src');v.srcObject=null;try{v.load()}catch(e){}}
 function closeMatch(){stopMedia();M=null;$('#match').hidden=true;$('#mBub').hidden=true;document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}}
-async function goLive(){const P=cur();
+async function goLive(){const P=cur();gravStart();M.facing=P.set.cam;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setLive(false);renderPrep(liveWarn());return}
  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:P.set.cam,width:{ideal:640},height:{ideal:480}},audio:false})}catch(e){const n=e&&e.name;if(n==='NotFoundError'||n==='OverconstrainedError'){renderPrep('<div class="warn">No encontré ninguna cámara en este dispositivo. Usa <b>Subir un vídeo</b>.</div>');return}if(n==='NotReadableError'||n==='AbortError'){renderPrep('<div class="warn">Otra app está usando la cámara. Ciérrala y vuelve a intentarlo, o graba tu serie.</div>');return}setLive(false);renderPrep(liveWarn());return}
  setLive(true);
@@ -953,16 +993,16 @@ async function goLive(){const P=cur();
  wakeOn();
  try{await Pose.load()}catch(e){if(M){stopMedia();M.mode=null;renderPrep()}return}
  if(!M)return;M.state='check';M.testC=new PoseCounter(M.ex,M.sens);M.testReps=0;
- const ck=$('#mChk');ck.hidden=false;ck.innerHTML=`<b id="ckSee">Buscando tu cuerpo…</b><span id="ckTip">Colócate para que se vea tu cuerpo entero.</span><span id="ckReps"></span><button class="btn" data-act="m-start">Empezar</button>`;
+ const ck=$('#mChk');ck.hidden=false;ck.innerHTML=`<b id="ckSee">Buscándote…</b><span id="ckTip">Basta con que se vean tu cabeza y tus hombros.</span><span id="ckReps"></span><button class="btn" data-act="m-start">Empezar</button>`;
  ['#mMsg','#mMeterW'].forEach(s=>$(s).hidden=false);M.raf=requestAnimationFrame(tick)}
-function startRun(){if(!M||M.state!=='check')return;const tc=M.testC;$('#mChk').hidden=true;startCounting();if(tc&&tc.count>0){M.counter.hi=tc.hi;M.counter.lo=tc.lo}
+function startRun(){if(!M||M.state!=='check')return;const tc=M.testC;$('#mChk').hidden=true;startCounting();if(tc)M.counter.learn(tc)
  M.state='countdown';renderCtl();let n=5;$('#mCd').textContent=n;SFX.cd();say('Ponte en posición');
  M.cdT=setInterval(()=>{if(!M)return;n--;if(n>0){$('#mCd').textContent=n;SFX.cd()}else{clearInterval(M.cdT);$('#mCd').textContent='';M.state='run';M.t0=performance.now();SFX.go();say('¡Ya!');renderCtl()}},1000)}
-function updCheck(tc,res){const see=$('#ckSee');if(!see)return;const okSee=tc.seen>8;see.textContent=okSee?'✓ Te veo bien':'Buscando tu cuerpo…';see.className=okSee?'ok':'';
+function updCheck(tc,res){const see=$('#ckSee');if(!see)return;const okSee=tc.seen>8;see.textContent=okSee?'✓ Te veo bien':'Buscándote…';see.className=okSee?'ok':'';
  $('#ckTip').textContent=okSee?(M.ex==='plank'?'Ponte en plancha para probar: la barra se pone verde si la postura es correcta.':'Haz 1 o 2 repeticiones de prueba para comprobar que te cuento.'):tc.msg;
  $('#ckReps').textContent=M.ex==='plank'?(tc.ok?'Postura: correcta ✓':'Postura: aún no'):'Repeticiones de prueba: '+tc.count+(tc.count?' ✓':'')}
 async function goMotion(){if(!M)return;
- try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){renderPrep('<div class="warn">Necesito permiso para usar el sensor de movimiento. Vuelve a tocar el botón y acepta.</div>');return}}}catch(e){renderPrep('<div class="warn">No pude pedir el permiso del sensor de movimiento. Vuelve a intentarlo.</div>');return}
+ try{if(IOS&&window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){renderPrep('<div class="warn">Necesito permiso para usar el sensor de movimiento. Vuelve a tocar el botón y acepta.</div>');return}}}catch(e){renderPrep('<div class="warn">No pude pedir el permiso del sensor de movimiento. Vuelve a intentarlo.</div>');return}
  if(!('DeviceMotionEvent' in window)){renderPrep('<div class="warn">Este dispositivo no tiene sensor de movimiento. Usa la cámara.</div>');return}
  M.mode='motion';M.counter=new MotionCounter(M.ex,M.sens);M.mSamples=0;
  M.onMotion=e=>{const a=e.accelerationIncludingGravity;if(!M||!a||a.x==null)return;M.mSamples++;const t=performance.now()/1000;
@@ -1025,9 +1065,10 @@ function tick(){if(!M||!['run','countdown','check'].includes(M.state))return;M.r
  else $('#mTimer').textContent=M.dur?fmtT(M.dur-Math.max(0,rel)):fmtT(Math.max(0,rel));
  if(M.state==='run'){if(M.mode==='video'){if(v.ended||(M.dur&&rel>=M.dur))return finishMatch()}else if(M.dur&&rel>=M.dur)return finishMatch()}}
 function applyKp(res,tAbs){const c=M.counter;let rel;const L=res&&res.L,W=res&&res.W;
+ if(M.mode==='live'){const u=gravUp();if(c)c.up=u;if(M.testC)M.testC.up=u}
  if(M.state==='check'){const tc=M.testC;const ev=tc.update(L,W,tAbs,true,0);if(ev==='rep'){SFX.rep();vib(30)}updCheck(tc,res);
   const m=$('#mMsg');m.textContent=tc.msg;m.className='m-msg '+(tc.ok?'ok':'bad');$('#mMeter').style.height=Math.round(tc.meter*100)+'%';$('#mMeterW').className='m-meter'+(tc.ok?' ok':'');
-  $('#mDbg').textContent=Pose.dev+' · '+Pose.fps+' fps'+(tc.val!=null?' · '+Math.round(tc.val)+'°':'');drawSkel(res,tc.ok);return}
+  $('#mDbg').textContent=Pose.dev+' · '+Pose.fps+' fps'+(tc.val!=null?' · '+Math.round(tc.val)+' cm':'')+(M.grav?' · gravedad ✓':'');drawSkel(res,tc.ok);return}
  if(!c)return;
  if(M.mode==='video'&&M.chalOn&&!M.chal.ok){M.chal.update(L);
   if(M.chal.ok){say('Código verificado');toast('Código verificado ✓')}
@@ -1039,7 +1080,7 @@ function applyKp(res,tAbs){const c=M.counter;let rel;const L=res&&res.L,W=res&&r
  if(ev)scoreEv(ev);
  const m=$('#mMsg');let txt=c.msg;if(M.mode==='video'&&M.startAbs==null&&c.ok)txt='Esperando posición inicial… '+c.msg;if(M.mode==='video'&&M.chalOn&&!M.chal.ok&&!M.comp&&c.armedAt==null)txt=M.chal.msg+' (opcional)';m.textContent=txt;m.className='m-msg '+(c.ok?'ok':'bad');
  $('#mMeter').style.height=Math.round(c.meter*100)+'%';$('#mMeterW').className='m-meter'+(c.ok?' ok':'');
- if(cur().set.dbg)$('#mDbg').textContent=Pose.dev+' · '+Pose.fps+' fps'+(c.val!=null?' · '+Math.round(c.val)+'°':'');
+ if(cur().set.dbg)$('#mDbg').textContent=Pose.dev+' · '+Pose.fps+' fps'+(c.val!=null?' · '+Math.round(c.val)+' cm':'')+(M.grav?' · gravedad ✓':'');
  drawSkel(res,c.ok)}
 function drawSkel(res,ok){const cv=mc(),v=mv();const Wd=cv.clientWidth,Hd=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
  if(cv.width!==Math.round(Wd*dpr)||cv.height!==Math.round(Hd*dpr)){cv.width=Math.round(Wd*dpr);cv.height=Math.round(Hd*dpr)}
@@ -1213,7 +1254,7 @@ function vCompete(P){const tot=EXK.reduce((a,e)=>({w:a.w+P.rank[e].w,l:a.l+P.ran
  <section class="sec"><h2 class="t">Juego limpio</h2><div class="card"><ul class="fair">
   <li><b>Código al azar:</b> cada partida te pide un gesto distinto (brazos arriba o sentadillas, de 2 a 4 veces) al empezar a grabar. Prueba que el vídeo es tuyo y de ese momento.</li>
   <li><b>Solo cámara:</b> en competición no se pueden subir vídeos de la galería, y se rechazan los que son anteriores a la partida o ya usados.</li>
-  <li><b>Postura real:</b> el sensor 3D mide tus codos y caderas desde cualquier ángulo; en flexiones tus hombros tienen que bajar de verdad y en plancha tienes que estar apoyado en antebrazos o manos.</li>
+  <li><b>Movimiento real:</b> el sensor sigue tus hombros: en flexiones tienen que bajar y volver a subir, en abdominales subir y volver a bajar. Sentadillas o caminar no cuentan.</li>
   <li><b>Ritmo humano:</b> si el ritmo es imposible (por ejemplo, un vídeo acelerado), la partida se anula.</li>
   <li>Si algo falla, la partida se anula sin ganar ni perder nada, y puedes repetirla con un código nuevo.</li></ul></div></section>
  <section class="sec"><h2 class="t">Escalera de rangos</h2><div class="ladder">${TIERS.map((T,i)=>{const rp=i*300+150;return `<div class="${maxRp(P)>=i*300?'on':''}">${badge(i*300+(i<6?200:0),48)}<b>${T.n}</b>Rivales: ~${Math.round(e60('pushup',rp))} lag., ~${Math.round(e60('situp',rp))} abd./min</div>`}).join('')}</div>
@@ -1289,7 +1330,7 @@ function botHTML(id){const P=cur(),b=BOTM[id];if(!b)return '';const Ps=PERS[b.pe
  <div class="card" style="display:grid;gap:8px;margin-bottom:12px">${EXK.map(e=>`<div class="row">${badge(botRp(b,e),36)}<b style="flex:1">${EX[e].n}</b><span class="mut" style="font-weight:600">${esc(rankOf(botRp(b,e)).label)}</span></div>`).join('')}</div>
  <div class="lbl">Desafío amistoso (no cambia tu rango)</div><div class="grid3">${EXK.map(e=>`<button class="btn2" data-act="friendly" data-arg="${id}|${e}">${EX[e].n}</button>`).join('')}</div>`}
 function settingsHTML(){const P=cur(),s=P.set;const tg=(k,l)=>`<div class="tog"><span>${l}</span><button class="sw ${s[k]!==false?'on':''}" data-act="set" data-arg="${k}" aria-pressed="${s[k]!==false}" aria-label="${l}"></button></div>`;
- return shHd('Ajustes')+`<div class="card">${tg('sound','Sonidos')}${tg('voice','Voz que cuenta las repeticiones')}${tg('vib','Vibración')}${tg('chat','Mensajes de los rivales durante la partida')}${tg('dbg','Mostrar datos del sensor (fps y ángulo)')}
+ return shHd('Ajustes')+`<div class="card">${tg('sound','Sonidos')}${tg('voice','Voz que cuenta las repeticiones')}${tg('vib','Vibración')}${tg('chat','Mensajes de los rivales durante la partida')}${tg('dbg','Mostrar datos del sensor (fps y movimiento)')}
  <div class="lbl">Cámara para el modo en vivo</div><div class="chips"><button class="chip ${s.cam==='user'?'on':''}" data-act="cam" data-arg="user">Frontal</button><button class="chip ${s.cam==='environment'?'on':''}" data-act="cam" data-arg="environment">Trasera</button></div>
  <div class="lbl">Exigencia en entrenamiento libre</div><div class="chips">${Object.keys(SENS).map(k=>`<button class="chip ${s.sens===k?'on':''}" data-act="sens" data-arg="${k}">${SENS[k].n}</button>`).join('')}</div></div>
  <h3 style="font-size:22px;margin:18px 0 8px">Guardado</h3><div class="card"><p style="margin-top:0">${remoteOK?'Tu progreso se guarda automáticamente en tu cuenta de Claude, en cada serie y cada cambio.':'Tu progreso se guarda automáticamente en este dispositivo, en cada serie y cada cambio.'}</p>

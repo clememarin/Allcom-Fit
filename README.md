@@ -1,6 +1,6 @@
 # AllcomFit
 
-App de fitness competitiva: lagartijas, abdominales y plancha contadas por la cámara. Partidas en vivo contra gente real (o bots si no hay nadie), 2v2 con un amigo, torneos en vivo, comunidad con quién está en línea, de Bronce a Olímpico, cartas con media y mucha personalización.
+App de fitness competitiva: lagartijas, abdominales, plancha y sentadillas contadas por la cámara. Partidas en vivo contra gente real (o bots si no hay nadie), 2v2 con un amigo, torneos en vivo, comunidad con quién está en línea, de Bronce a Olímpico, cartas con media y mucha personalización.
 
 **Jugar:** https://clememarin.github.io/Allcom-Fit/
 
@@ -28,7 +28,10 @@ Funciona sin conexión después de abrirla una vez. El progreso se guarda en el 
 - **Retos directos:** desde el perfil de alguien en línea le llega la invitación al instante.
 - **Grupos 2v2:** armas un dúo con un amigo y juegan batallas o torneos 2v2. Los compañeros ven la cámara del otro (WebRTC directo entre teléfonos; si la red no lo permite, fotos pequeñas por la sala). La cámara nunca se muestra a desconocidos.
 - **Torneos en vivo:** al inscribirte se buscan jugadores para tu cuadro; las rondas se juegan a la vez y los lugares vacíos los ocupan bots.
-- **Bots realistas:** nombres y usuarios reales de varios países, ritmo humano (series con respiros, cansancio) y siempre marcados como bot.
+- **Bots realistas:** 160 bots con nombres como en TikTok (todos distintos, algunos sin nombre real), ritmo humano (series con respiros, cansancio) y siempre marcados como bot.
+- **Rango más rápido:** más PR por victoria, bonus por racha y «Ascenso rápido» ×1,5 o ×2 cuando tu Elo está por encima de tu rango.
+- **Torneos largos y mixtos:** 8, 16 o 32 atletas y de 3 a 5 rondas, cada una con un ejercicio distinto.
+- **Tienda ampliada:** potenciadores (Doble PR, Escudo de rango, Doble XP), packs de reacciones para el vivo, más títulos. Las medallas se pueden poner como título.
 
 ## Sensores
 

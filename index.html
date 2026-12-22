@@ -498,8 +498,9 @@ h1,h2,.t{letter-spacing:.2px}
 .qm>*{position:relative}
 .qmh b{display:block;font:800 italic 30px/1 "Barlow Condensed",sans-serif}
 .qmh small{color:#c7cbf2;font-weight:600}
-.qex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.qex button{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border-radius:16px;background:#ffffff12;border:2px solid #ffffff1f;color:#fff}
+.qex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.qex button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:start;padding:9px 10px;border-radius:16px;background:#ffffff12;border:2px solid #ffffff1f;color:#fff}
+.qex .exi{grid-row:1/3}
 .qex .exi{width:52px;height:28px;stroke:#fff}.qex .exi circle{fill:#fff}.qex button.on .exi{stroke:var(--acc)}.qex button.on .exi circle{fill:var(--acc)}
 .qex button span{font-weight:800;font-size:15px}
 .qex button small{color:#c7cbf2;font-weight:700;font-size:12px}
@@ -599,6 +600,17 @@ h1,h2,.t{letter-spacing:.2px}
 .vsn{display:grid;justify-items:center;line-height:1.15}.vsn b{font-size:17px;overflow-wrap:anywhere}.vsn small{color:#c7cbf2;font-weight:600}
 .vsn .onx{color:var(--live)}
 .vss{font-size:44px;line-height:1}
+.sgc.lt{margin-top:0;background:var(--soft);border-color:var(--line)}.sgc.lt button{color:var(--mut)}.sgc.lt button.on{background:var(--card);color:var(--ink)}
+.mtcur{display:flex;justify-content:space-between;align-items:center;gap:10px}.mtcur b{display:block;font:800 italic 24px/1.1 "Barlow Condensed",sans-serif}
+.medg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.med{display:grid;gap:2px;text-align:start;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);opacity:.55;position:relative}
+.med.on{opacity:1}.med.eq{border-color:var(--acc);box-shadow:0 0 0 2px #ff5a3633}.med .mdi{font-size:22px}.med b{font-size:15px}.med small{color:var(--mut);font-size:12px;line-height:1.25}
+.med i{position:absolute;top:8px;right:10px;font:700 11px Barlow,sans-serif;color:var(--acc);font-style:normal}
+.shop1{display:grid;gap:8px}.bst{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.bst b{display:block}.bst small{display:block;color:var(--mut);font-size:13px;line-height:1.25}.bst small.onx{color:var(--ok)}.bic{font-size:26px;width:40px;text-align:center}.bic.emo3{font-size:18px;width:auto;letter-spacing:1px}
+#hoy>.card,#hoy>div{margin-bottom:10px}
+.emo{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}.emo::-webkit-scrollbar{display:none}
+.qk{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 </style>
 <script>
 {
@@ -676,9 +688,10 @@ const avatar=(o,sz=56)=>`<span class="av fr-${esc(o.frame||'none')}" style="--s:
 const EX={
  pushup:{n:'Lagartijas',u:'reps',svg:'<circle cx="10" cy="9" r="4.5"/><path d="M15 12 52 21l8 7M17 13v15"/>'},
  situp:{n:'Abdominales',u:'reps',svg:'<circle cx="21" cy="6" r="4.5"/><path d="M23 11l7 16 14-13 12 14M25 13l9 2"/>'},
- plank:{n:'Plancha',u:'s',svg:'<circle cx="9" cy="12" r="4.5"/><path d="M14 15l46 9M15 16l1 11h11"/>'}
+ plank:{n:'Plancha',u:'s',svg:'<circle cx="9" cy="12" r="4.5"/><path d="M14 15l46 9M15 16l1 11h11"/>'},
+ squat:{n:'Sentadillas',u:'reps',svg:'<circle cx="35" cy="6" r="4.5"/><path d="M34 11l-5 10h13l-2 9M33 14h14"/>'}
 };
-const EXK=['pushup','situp','plank'];
+const EXK=['pushup','situp','plank','squat'];
 const exIcon=(e,cls='exi')=>`<svg class="${cls}" viewBox="0 0 64 32" aria-hidden="true">${EX[e].svg}</svg>`;
 const TIERS=[
  {n:'Bronce',c:'#cf8a52',c2:'#7a4a22'},{n:'Plata',c:'#c9d1dc',c2:'#6f7c8f'},{n:'Oro',c:'#f4bd2a',c2:'#a8740a'},
@@ -769,7 +782,7 @@ const LINES={
 const GEN={fail:['¡Esa no valió!'],tired:['Uf…','Necesito un segundo'],stop:['¡Me caí!','No aguanto más'],final:['¡Últimos segundos!'],burst:['¡Ahí va!'],lead:['¡Te pasé!'],behind:['Buen ritmo…'],start:['¡Vamos!'],win:['GG'],lose:['GG, bien jugado']};
 const TDIFF=[{fail:.12,pause:.06,jit:.12},{fail:.08,pause:.04,jit:.08},{fail:.05,pause:.025,jit:.05},{fail:.03,pause:.015,jit:.03},{fail:.02,pause:.01,jit:.02},{fail:.01,pause:.005,jit:.01},{fail:.005,pause:.002,jit:0}];
 const BOTN=['RocaFuerte','LaPantera','MaxiPower','Valkiria','TitanRex','NinaFlex','CoreMaster','ToroAndino','SakuraFit','BjornLift','Kova','IronLu','Ritmo90','ZetaPush','LunaCore','AquilesX','DinaMita','FenixMX','PumaPampa','Kaiser','OlaBrava','Tigresa','NeoAbs','SirPlancha','Rayo','Orca','KenjiPro','Amara','Dax','Cóndor','Llama','Volcán','Granito','Brisa','Cobra','Halcón','Jaguar','Furia','Nube','Acero','Quantum','Bisonte','Titania','Saeta','Nova','Zafiro','Pehuén','Kalfu','Marea','Trueno','Maite','Iker','Renata','Bauti','Flor','Joaco','Vale','Mati','Ximena','Thiago','Abril','Lautaro','Gael','Dana','Bruno','Emma','Lucca','Paz'];
-const e60=(ex,rp)=>{const k=Math.pow(Math.min(Math.max(rp,0),2600)/1800,1.1);return ex==='pushup'?10+45*k:12+40*k};
+const e60=(ex,rp)=>{const k=Math.pow(Math.min(Math.max(rp,0),2600)/1800,1.1);return ex==='pushup'?10+45*k:ex==='squat'?14+46*k:12+40*k};
 const plankFrac=rp=>clamp(.3+.66*Math.pow(Math.min(Math.max(rp,0),2400)/1800,1.05),.25,.99);
 const ROSTER=(()=>{const r=mulberry(20261221);const names=shuffle(BOTN.slice(),r).slice(0,64);const out=[];
  for(let i=0;i<64;i++){const base=Math.round(2350*Math.pow((i+.3+r()*.7)/64,1.35));
@@ -835,8 +848,8 @@ let TAB='home';
 function newProfile(name,av='pesa',avBg='',cc='CL',goal='Fuerza'){
  const rk=()=>({rp:0,w:0,l:0,d:0,best:0});
  return {id:uid(),name:String(name||'Atleta').slice(0,18),av,avBg:avBg||AVM[av].bg,cc,goal,bio:'',phrase:'',dorsal:1+Math.floor(rnd()*99),title:'Novato',frame:'none',ban:'ultramar',card:'auto',celeb:'confeti',created:Date.now(),
-  level:1,xp:0,coins:150,rank:{pushup:rk(),situp:rk(),plank:rk()},wins:0,streak:0,bestStreak:0,
-  totals:{pushup:0,situp:0,plank:0},count:{pushup:0,situp:0,plank:0},sessions:0,pb:{pushup:{},situp:{},plank:{}},pbRun:{pushup:{},situp:{},plank:{}},
+  level:1,xp:0,coins:150,rank:{pushup:rk(),situp:rk(),plank:rk(),squat:rk()},wins:0,streak:0,bestStreak:0,
+  totals:{pushup:0,situp:0,plank:0,squat:0},count:{pushup:0,situp:0,plank:0,squat:0},sessions:0,pb:{pushup:{},situp:{},plank:{},squat:{}},pbRun:{pushup:{},situp:{},plank:{},squat:{}},
   hist:[],ach:{},daily:null,days:0,lastDay:null,bestDays:0,h2h:{},botAdj:{},lastOpp:null,revenge:false,vids:[],
   owned:{av:[],frame:[],ban:[],card:[],celeb:[],title:[]},tWon:0,tPlayed:0,trophies:[],tour:null,
   set:{sound:true,voice:true,vib:true,chat:true,dbg:false,sens:'normal',cam:'user',speed:1,tr:{ex:'pushup',dur:60,ghost:true}}};
@@ -975,7 +988,7 @@ const SEGS=[[11,12,.34],[23,24,.24],[11,13,.29],[12,14,.29],[13,15,.25],[14,16,.
 const HEADSEGS=[[0,7,.11],[0,8,.11],[7,8,.15]];
 const median=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:null};
 class PoseCounter{
- constructor(ex,sens){const S=SENS[sens]||SENS.normal;this.ex=ex;this.thM=(S.amp&&S.amp[ex])||.07;
+ constructor(ex,sens){const S=SENS[sens]||SENS.normal;this.ex=ex;this.thM=(S.amp&&S.amp[ex])||(ex==='squat'?.11:.07);
   this.count=0;this.hold=0;this.times=[];this.lastRep=-9;this.lastSec=0;this.armedAt=null;this.seen=0;this.miss=0;this.ok=false;this.meter=0;this.val=null;
   this.msg='Colócate frente a la cámara';this.ppmA=[];this.ppm=null;this.p=null;this.hist=[];this.spd=0;this.lastT=null;
   this.amps=[];this.s=0;this.pp=null;this.ph=null;this.ax=null;this.dir=0;this.hiV=0;this.loV=0;this.lastPk=null;this.lastVl=null;this.cy={um:0,upr:0,hmin:1e9,hmax:-1e9};this.armT=0;this.seenT=null;this.up=null;this.okE=0;this.run=0;this.rejects=0}
@@ -1010,7 +1023,7 @@ class PoseCounter{
   return this.reps(t,dt,active,rel,hip,upr,ppm)}
  // Señal 1D: altura de los hombros a lo largo del eje principal del movimiento (orientado hacia arriba).
  // Se integra el desplazamiento, así los cambios de eje no producen saltos.
- reps(t,dt,active,rel,hip,upr,ppm){const pu=this.ex==='pushup',P=this.p,up=this.upv();
+ reps(t,dt,active,rel,hip,upr,ppm){const sq=this.ex==='squat',pu=this.ex==='pushup'||sq,P=this.p,up=this.upv();
   if(this.pp&&dt){const dx=P[0]-this.pp[0],dy=P[1]-this.pp[1];
    // eje: la vertical real (gravedad del teléfono) o, si no hay dato, la vertical de la imagen
    const ax=up;
@@ -1032,7 +1045,7 @@ class PoseCounter{
   let out=null;
   if(ev===(pu?'min':'max')){let bad=null;
    if(amp<h*.99)bad='';
-   else if(pu&&Cy.um>=3&&Cy.upr/Cy.um>.5)bad='Eso no parece una flexión: manos y pies en el suelo';
+   else if(pu&&!sq&&Cy.um>=3&&Cy.upr/Cy.um>.5)bad='Eso no parece una flexión: manos y pies en el suelo';
    else if(!pu&&Cy.hmax-Cy.hmin>.75*amp)bad='Mantén la cadera apoyada en el suelo';
    if(bad){this.rejects++;this.badT=t;this.msg=bad}
    else if(bad==null){this.amps.push(amp/ppm);if(this.amps.length>6)this.amps.shift();out=this.rep(t,rel,active);if(out)this.goodT=t}
@@ -1065,7 +1078,7 @@ class MotionCounter{
   const kG=1-Math.exp(-dt/.5);this.g=this.g?this.g.map((v,i)=>v+(acc[i]-v)*kG):acc.slice();
   const gn=V3.len(this.g)||9.81,u=this.g.map(v=>v/gn);
   const av=V3.dot(acc,u)-gn; // aceleración vertical (+ hacia arriba)
-  if(this.ex==='pushup'){
+  if(this.ex==='pushup'||this.ex==='squat'){
    // velocidad y posición vertical con fuga (filtro paso alto) para evitar deriva
    const k1=Math.exp(-dt/2),k2=Math.exp(-dt/3);this.vel=(this.vel+av*dt)*k1;this.pos=(this.pos+this.vel*dt)*k2;const p=this.pos;this.val=p;
    const amp=this.th.amp;this.env=Math.max(amp,this.env*Math.exp(-dt/4));
@@ -1127,7 +1140,7 @@ function wakeOff(){try{if(M&&M.wl){M.wl.release();M.wl=null}}catch(e){}}
 // ================= anti-trampas: código de verificación y ritmo =================
 const CHAL={up:{t:n=>`Levanta los dos brazos por encima de la cabeza ${n} veces`,s:'Brazos arriba',svg:'<circle cx="20" cy="9" r="4.5"/><path d="M20 14v16M20 30l-6 15M20 30l6 15M20 18l-8-13M20 18l8-13"/>'},
  squat:{t:n=>`Haz ${n} sentadillas`,s:'Sentadillas',svg:'<circle cx="16" cy="11" r="4.5"/><path d="M17 16l3 14M20 30l11 1-2 14M19 19l14 2"/>'}};
-const PACE={pushup:{max:75},situp:{max:70}};
+const PACE={pushup:{max:75},situp:{max:70},squat:{max:85}};
 const chalSvg=t=>`<svg viewBox="0 0 40 48" aria-hidden="true">${CHAL[t].svg}</svg>`;
 class Challenge{
  constructor(type,n){this.type=type;this.n=n;this.done=0;this.st='rest';this.ok=false;this.msg='Código: '+CHAL[type].s.toLowerCase()+' 0/'+n}
@@ -1169,8 +1182,9 @@ function openMatch(cfg){const P=cur();ac();
 function renderPrep(extra=''){const e=$('#mPrep');e.hidden=false;const ex=M.ex,P=cur();
  const tips={pushup:'Apoya el teléfono en el suelo o contra algo, a 1–2 m. Basta con que se vean <b>tu cabeza y tus hombros</b>: cuento cada vez que bajas y vuelves a subir. De frente o de lado, en vertical u horizontal.',
   situp:'Teléfono en el suelo a 1–2 m, de lado o desde tus pies. Basta con que se vean <b>tu cabeza y tus hombros</b>: cuento cada vez que subes y vuelves a bajar. Valen abdominales cortos.',
-  plank:'Teléfono en el suelo a 1–2 m, mejor de lado. Basta con que se vea tu parte de arriba. El tiempo corre mientras estás quieto en plancha.'}[ex];
- const motionTip={pushup:'Pon el teléfono plano en tu espalda, entre los omóplatos (o en un bolsillo ajustado del pecho).',situp:'Túmbate y sujeta el teléfono contra el pecho con los brazos cruzados.',plank:'Pon el teléfono plano en tu espalda baja y mantén la plancha.'}[ex];
+  plank:'Teléfono en el suelo a 1–2 m, mejor de lado. Basta con que se vea tu parte de arriba. El tiempo corre mientras estás quieto en plancha.',
+  squat:'Teléfono de pie a 2–3 m, a la altura de la cintura. Que se vean tu cabeza y tus hombros: cuento cada vez que bajas y vuelves a subir.'}[ex];
+ const motionTip={squat:'Sujeta el teléfono contra el pecho con las dos manos, o en un bolsillo ajustado.',pushup:'Pon el teléfono plano en tu espalda, entre los omóplatos (o en un bolsillo ajustado del pecho).',situp:'Túmbate y sujeta el teléfono contra el pecho con los brazos cruzados.',plank:'Pon el teléfono plano en tu espalda baja y mantén la plancha.'}[ex];
  const opp=M.bot?`<div class="vs" style="margin:12px 0">${meCard(P,118,rankOf(P.rank[ex].rp).label)}<span class="vsx num">VS</span>${botCard(M.bot,118,rankOf(M.botRp).label)}</div><p style="text-align:center"><span class="tagp">${esc(PERS[M.bot.pers].n)}</span> ${esc(PERS[M.bot.pers].d)}</p>`:'';
  const dtxt=M.dur?`${M.dur} s`:'sin límite';
  if(M.state==='loaded'){e.innerHTML=`<h2>Vídeo listo</h2><p>${M.comp||M.src==='rec'?`Primero busco tu código (<b>${esc(CHAL[M.chal.type].t(M.chal.n).toLowerCase())}</b>). `:''}El cronómetro de ${dtxt} empieza solo cuando detecte tu posición inicial. Mira cómo te cuenta en directo.</p>${!M.comp&&M.src!=='rec'?'<p class="mut">Vídeo subido: la serie contará como práctica sin verificar (sin récords ni monedas).</p>':''}
@@ -1228,7 +1242,7 @@ async function goMotion(){if(!M)return;
   const ev=M.counter.update([a.x,a.y,a.z],t,active,rel);if(ev)scoreEv(ev)};
  addEventListener('devicemotion',M.onMotion);wakeOn();
  $('#mPrep').hidden=true;const mo=$('#mMo');mo.hidden=false;
- const pos={pushup:'Teléfono en la espalda, entre los omóplatos',situp:'Teléfono contra el pecho, brazos cruzados',plank:'Teléfono plano en la espalda baja'}[M.ex];
+ const pos={squat:'Teléfono contra el pecho',pushup:'Teléfono en la espalda, entre los omóplatos',situp:'Teléfono contra el pecho, brazos cruzados',plank:'Teléfono plano en la espalda baja'}[M.ex];
  mo.innerHTML=`<div>${exIcon(M.ex,'')}<h2 style="margin-top:10px">${pos}</h2><p>Te aviso con la voz: cuenta atrás, cada repetición y el final. Toca «Terminar» o «Rendirse» abajo si quieres parar antes.</p></div>`;
  ['#mMsg','#mCount','#mMeterW'].forEach(s=>$(s).hidden=false);setCount(0);$('#mMsg').textContent='Comprobando el sensor…';
  await sleep(1200);if(!M||M.mode!=='motion')return;
@@ -1337,15 +1351,15 @@ function finishMatch(giveUp){if(!M||M.state==='done')return;const P=cur();const 
   const L=LINES[M.bot.pers]||{};out.line=pick((res==='win'?L.lose:res==='loss'?L.win:null)||GEN[res==='win'?'lose':'win'])}
  if(kind==='train'){out.ghost=M.ghost?M.ghost.final:null;out.rew.xp=!verified?Math.min(40,Math.round(score/2)+5):Math.min(220,10+(ex==='plank'?score:score*2));out.rew.coins=!verified?0:Math.min(60,Math.floor(score/(ex==='plank'?6:4)))}
  if(kind==='ranked'){const R=P.rank[ex],res=out.res,margin=Math.abs(score-out.opp),before=R.rp;let d;
-  if(res==='win'){d=22+Math.min(10,margin*2)+(P.streak>=2?6:0);R.w++;P.wins++;P.streak++;P.bestStreak=Math.max(P.bestStreak,P.streak)}
-  else if(res==='draw'){d=4;R.d++}else{d=-(margin<=1?10:16);R.l++;P.streak=0}
+  if(res==='win'){d=rankWinD(P,ex,margin,out);R.w++;P.wins++;P.streak++;P.bestStreak=Math.max(P.bestStreak,P.streak)}
+  else if(res==='draw'){d=8;R.d++}else{d=rankLossD(P,margin,out);R.l++;P.streak=0}
   let nr=before+d;if(d<0)nr=Math.max(before>=1800?1800:Math.floor(before/300)*300,nr);R.rp=nr;R.best=Math.max(R.best||0,nr);
   const ad=P.botAdj[M.bot.id]||(P.botAdj[M.bot.id]={});ad[ex]=clamp((ad[ex]||0)+(res==='win'?-14:res==='loss'?14:0),-200,200);
   Object.assign(out,{before,after:nr,delta:nr-before,promo:rankOf(nr).t>rankOf(before).t,divUp:rankOf(nr).t===rankOf(before).t&&rankOf(nr).div<rankOf(before).div});
   out.rew.xp=res==='win'?60:res==='draw'?35:25;out.rew.coins=res==='win'?30+(P.streak>=3?10:0):res==='draw'?15:8}
  if(kind==='friendly'){out.rew.xp=out.res==='win'?35:20;out.rew.coins=out.res==='win'?12:4}
  if(kind==='tour'){out.rew.xp=40;tourAfter(P,score,out.opp,out.res==='win',out)}
- const lv=addXP(P,out.rew.xp);out.up=lv.up;out.unl=lv.unl;P.coins+=out.rew.coins;
+ if(P.boost&&P.boost.xp2>0&&out.rew.xp>0){out.rew.xp*=2;P.boost.xp2--;out.xp2=1}const lv=addXP(P,out.rew.xp);out.up=lv.up;out.unl=lv.unl;P.coins+=out.rew.coins;
  P.hist.unshift(H);P.hist=P.hist.slice(0,80);
  missionEvent(P,{kind,ex,score,result:out.res,pb:out.pb,manual:!verified});out.ach=checkAch(P);out.mediaAfter=pStats(P).media;save(true);
  M.rc=null;renderRace(score,M.sim?out.opp:M.ghost?M.ghost.final:0);showResults(out)}
@@ -1381,14 +1395,14 @@ function showResults(o){const P=cur();let h='';const unit=o.ex==='plank'?'s':'';
  if(o.res==='win'||o.pb){SFX.win();celebrate(P.celeb)}else if(o.res==='loss')SFX.lose();if(o.up)setTimeout(()=>toast('¡Subiste a nivel '+P.level+'! +50 monedas'),900)}
 
 // ================= torneos =================
-function tourDefs(P){const wk=weekNo(),wex=EXK[wk%3];return[
- {id:'novato',n:'Copa Novato',ex:['pushup'],dur:[30],size:8,req:0,lvl:100,prize:[200,100,50],d:'Ocho atletas, rondas de 30 s de lagartijas. Perfecta para estrenarse.'},
- {id:'core',n:'Core Open',ex:['situp'],dur:[45],size:8,req:0,lvl:250,prize:[260,130,60],d:'Rondas de 45 s de abdominales.'},
- {id:'muro',n:'Muro de Acero',ex:['plank'],dur:[60],size:8,req:0,lvl:250,prize:[260,130,60],d:'Gana quien sume más segundos de plancha bien hecha (máx. 60 s).'},
- {id:'sem'+wk,n:'Desafío semanal',ex:[wex],dur:[wex==='plank'?60:45],size:8,req:0,lvl:Math.max(120,P.rank[wex].rp),prize:[350,170,80],d:'Cambia cada semana: ahora toca '+EX[wex].n.toLowerCase()+'. Los rivales se ajustan a tu rango.'},
- {id:'tri',n:'Triatlón AllcomFit',ex:['pushup','situp','plank'],dur:[45,45,60],size:8,req:600,lvl:700,prize:[600,300,120],d:'Cuartos: lagartijas. Semis: abdominales. Final: plancha.'},
- {id:'oli',n:'Copa Olímpica',ex:['pushup','situp','pushup','plank'],dur:[60,60,60,90],size:16,req:1200,lvl:1500,prize:[1500,700,300],d:'16 atletas y 4 rondas. Solo para la élite.'}]}
-const roundNames=n=>n===3?['Cuartos','Semifinal','Final']:['Octavos','Cuartos','Semifinal','Final'];
+function tourDefs(P){const wk=weekNo(),W=[0,1,2,3].map(k=>EXK[(wk+k)%4]);return[
+ {id:'novato',n:'Copa Novato',ex:['pushup','squat','situp'],dur:[40,40,45],size:8,req:0,lvl:120,prize:[220,110,50],d:'8 atletas, 3 rondas: lagartijas, sentadillas y abdominales.'},
+ {id:'core',n:'Core Open',ex:['situp','plank','squat','situp'],dur:[45,60,45,60],size:16,req:0,lvl:260,prize:[380,190,80],d:'16 atletas y 4 rondas que cambian de ejercicio. La final, de abdominales.'},
+ {id:'muro',n:'Muro de Acero',ex:['plank','pushup','squat','plank'],dur:[60,45,45,90],size:16,req:0,lvl:300,prize:[400,200,90],d:'Empieza y termina con plancha. En medio, lagartijas y sentadillas.'},
+ {id:'sem'+wk,n:'Desafío semanal',ex:W,dur:W.map(e=>e==='plank'?60:45),size:16,req:0,lvl:Math.max(150,maxRp(P)),prize:[500,240,100],d:'4 rondas, un ejercicio distinto en cada una. El orden cambia cada semana.'},
+ {id:'tri',n:'Cuatriatlón AllcomFit',ex:['pushup','situp','squat','plank'],dur:[45,45,45,75],size:16,req:600,lvl:750,prize:[750,360,150],d:'Lagartijas, abdominales, sentadillas y, en la final, plancha.'},
+ {id:'oli',n:'Copa Olímpica',ex:['squat','pushup','situp','pushup','plank'],dur:[60,60,60,60,90],size:32,req:1200,lvl:1500,prize:[2000,900,400],d:'32 atletas y 5 rondas con todos los ejercicios. Solo para la élite.'}]}
+const roundNames=n=>['Dieciseisavos','Octavos','Cuartos','Semifinal','Final'].slice(-Math.max(1,Math.min(5,n)));
 const tp=(T,i)=>{const x=T.players[i];if(x.me){const P=cur();return{...P,me:true}}const b=BOTM[x.rid]||ROSTER[0];return{...b,trp:x.rp}};
 function joinTour(id){const P=cur();const D=tourDefs(P).find(d=>d.id===id);if(!D||P.tour&&!P.tour.done)return;if(maxRp(P)<D.req){toast('Necesitas '+TIERS[rankOf(D.req).t].n+' para entrar');return}
  const near=ROSTER.slice().sort((a,b)=>Math.abs(botRp(a,D.ex[0])-D.lvl)-Math.abs(botRp(b,D.ex[0])-D.lvl)).slice(0,Math.max(22,D.size+6));shuffle(near);
@@ -1498,7 +1512,7 @@ function vMe(P){const b=banOf(P.ban);const got=ACH.filter(a=>P.ach[a.id]).length
  return `<section class="prof ${b.dk?'dk':''}" style="background:${b.bg}"><button class="hc" data-act="media" aria-label="Ver mi media">${meCard(P,190)}</button><div class="nm num">${esc(P.name)} ${flag(P.cc)}</div><div class="ttl" style="margin:0">${esc(P.title)} · Nivel ${P.level} · ${esc(P.goal)}</div>${P.bio?`<p>${esc(P.bio)}</p>`:''}<div class="row" style="justify-content:center;margin-top:4px">${EXK.map(e=>badge(P.rank[e].rp,40)).join('')}</div></section>
  <section class="sec"><div class="btns"><button data-act="edit">${IC.edit}Personalizar</button><button data-act="shop">${IC.shop}Tienda</button><button data-act="road">${IC.road}Camino</button><button data-act="settings">${IC.gear}Ajustes</button></div></section>
  <section class="sec"><div class="card grid3" style="text-align:center">
-  ${[[P.sessions,'Series'],[P.totals.pushup,'Lagartijas'],[P.totals.situp,'Abdominales'],[fmtT(P.totals.plank),'Plancha total'],[P.wins,'Victorias'],[P.bestStreak,'Mejor racha'],[P.tWon,'Torneos ganados'],[P.bestDays,'Días seguidos'],[Object.keys(P.h2h).length,'Rivales']].map(([v,l])=>`<div><b class="num" style="font-size:26px;display:block">${v}</b><small class="mut" style="font-weight:600">${l}</small></div>`).join('')}</div></section>
+  ${[[P.sessions,'Series'],[P.totals.pushup,'Lagartijas'],[P.totals.situp,'Abdominales'],[P.totals.squat||0,'Sentadillas'],[fmtT(P.totals.plank),'Plancha total'],[P.wins,'Victorias'],[P.bestStreak,'Mejor racha'],[P.tWon,'Torneos ganados'],[P.bestDays,'Días seguidos'],[Object.keys(P.h2h).length,'Rivales']].map(([v,l])=>`<div><b class="num" style="font-size:26px;display:block">${v}</b><small class="mut" style="font-weight:600">${l}</small></div>`).join('')}</div></section>
  <section class="sec"><h2 class="t">Progreso</h2><div class="chips" style="margin-bottom:10px">${EXK.map(e=>`<button class="chip ${chartEx===e?'on':''}" data-act="chart" data-arg="${e}">${EX[e].n}</button>`).join('')}</div><div class="card">${chartSVG(P,chartEx)}</div></section>
  <section class="sec"><h2 class="t">Logros<small>${got}/${ACH.length}</small></h2><div class="card achs">${ACH.map((a,i)=>`<div class="ach ${P.ach[a.id]?'':'off'}">${medal(!!P.ach[a.id],i)}<b>${esc(a.n)}</b>${esc(a.d)}</div>`).join('')}</div></section>
  <section class="sec"><h2 class="t">Historial</h2><div class="card">${histHTML(P,30)}</div></section>
@@ -2029,7 +2043,7 @@ const duelOf=(P,fid)=>(P.duels&&P.duels[fid])||{w:0,l:0,d:0};
 
 // títulos de torneo y logros nuevos
 TITLES.push(...[{id:'Campeón Novato',tw:'novato'},{id:'Rey del Core',tw:'core'},{id:'Muro de Acero',tw:'muro'},{id:'Campeón semanal',tw:'sem'},{id:'Triatleta',tw:'tri'},{id:'Campeón Olímpico',tw:'oli'},{id:'Finalista',tw:'final'},{id:'Duelista',p:0,req:'duel1'},{id:'Gladiador',p:0,req:'duel10'},{id:'Campeón en vivo',tw:'live'},{id:'Dúo campeón',tw:'duo'},{id:'Dúo dinámico',p:0,req:'duo1'}].map(t=>({p:0,...t,n:t.id})));
-const TWN={live:'un torneo en vivo',duo:'un Torneo 2v2',novato:'la Copa Novato',core:'el Core Open',muro:'el Muro de Acero',sem:'un Desafío semanal',tri:'el Triatlón',oli:'la Copa Olímpica',final:'Llega a una final de torneo'};
+const TWN={live:'un torneo en vivo',duo:'un Torneo 2v2',novato:'la Copa Novato',core:'el Core Open',muro:'el Muro de Acero',sem:'un Desafío semanal',tri:'el Cuatriatlón',oli:'la Copa Olímpica',final:'Llega a una final de torneo'};
 {const _o=isOwned;isOwned=(P,k,it)=>it.tw?!!(P.owned[k]&&P.owned[k].includes(it.id)):_o(P,k,it);const _l=lockTxt;lockTxt=(P,it)=>it.tw?(it.tw==='final'?TWN.final:'Gana '+TWN[it.tw]):_l(P,it)}
 ACH.push({id:'duel1',n:'Duelista',d:'Gana una batalla en vivo',rw:100,ck:P=>(P.soc.duelW||0)>=1},{id:'duel10',n:'Gladiador',d:'Gana 10 batallas en vivo',rw:500,ck:P=>(P.soc.duelW||0)>=10},{id:'elo1200',n:'Elo 1200',d:'Llega a 1200 de Elo en un ejercicio',rw:300,ck:P=>EXK.some(e=>eloOf(P,e)>=1200)},{id:'duo1',n:'Dúo dinámico',d:'Gana una batalla 2v2',rw:150,ck:P=>(P.soc.duoW||0)>=1});
 function titleGive(P,id){if(!P.owned.title.includes(id))P.owned.title.push(id);P.title=id}
@@ -2038,7 +2052,7 @@ function titleGive(P,id){if(!P.owned.title.includes(id))P.owned.title.push(id);P
 function compAfter(o){const P=cur(),lines=[];if(!M||!M.bot||!o.res)return lines;const ex=o.ex;
  lines.push(eloTxt(eloUpd(P,ex,eloBot(M.botRp),o.res)));
  if(o.kind==='friendly'&&o.res!=='loss'){const r=rpAdd(P,ex,o.res==='win'?8:3);lines.push(rpTxt(r,ex))}
- if(o.kind==='tour'&&o.tourPrize!=null&&P.tour&&P.tour.done){const T=P.tour,pl=T.place,bon=pl===1?60:pl===2?35:pl===3?20:5;
+ if(o.kind==='tour'&&o.tourPrize!=null&&P.tour&&P.tour.done){const T=P.tour,pl=T.place,bon=pl===1?100:pl===2?60:pl===3?30:10;
   for(const e of [...new Set(T.def.ex)]){const r=rpAdd(P,e,bon);lines.push('Torneo: '+rpTxt(r,e))}
   const tw=T.def.id.startsWith('sem')?'sem':T.def.id;const t=pl===1?TITLES.find(x=>x.tw===tw):pl===2?TITLES.find(x=>x.tw==='final'):null;
   if(t){const nw=!P.owned.title.includes(t.id);titleGive(P,t.id);lines.push((nw?'Nuevo título: ':'Título: ')+'«'+t.id+'» (equipado)')}}
@@ -2079,32 +2093,49 @@ async function lvTest(){const box=$('#lvTest');if(!box)return;box.innerHTML='<di
 {const _vc=vCompete;vCompete=P=>{let i=0;return _vc(P).replace(/ s por partida<\/small>/g,()=>' s por partida · Elo '+eloOf(P,EXK[i++])+'</small>').replace('<h2 class="t">Clasificatorias<small>Temporada Beta</small></h2>','<h2 class="t">Clasificatorias<small>Temporada Beta</small></h2><p class="mut" style="font-size:14px;margin:-4px 0 10px">Tu Elo sube o baja en cada partida según la fuerza del rival. Las batallas en vivo, los retos, los amistosos y los torneos también te dan rango.</p>')}}
 {const _vt=vTour;vTour=P=>_vt(P).replace('<h2 class="t">Torneos</h2>','<h2 class="t">Torneos</h2><p class="mut" style="font-size:14px;margin:-4px 0 10px">El campeón gana un título exclusivo y todos suben de rango según hasta dónde lleguen (campeón +60 PR, finalista +35, semifinal +20).</p>')}
 
-// ================= bots más realistas: nombres, usuarios, historias y ritmo humano =================
-const BOTPPL=[['CL','Matías','González'],['CL','Sofía','Muñoz'],['CL','Benjamín','Rojas'],['CL','Martina','Díaz'],['CL','Vicente','Soto'],['CL','Catalina','Contreras'],['CL','Tomás','Silva'],['CL','Josefa','Pérez'],
- ['CL','Agustín','Morales'],['CL','Antonia','Fuentes'],['CL','Joaquín','Araya'],['CL','Florencia','Castro'],['CL','Cristóbal','Vega'],['CL','Javiera','Espinoza'],['CL','Ignacio','Tapia'],['CL','Constanza','Reyes'],
- ['AR','Lautaro','Fernández'],['AR','Valentina','López'],['AR','Facundo','Romero'],['AR','Camila','Gómez'],['AR','Thiago','Sosa'],['AR','Micaela','Benítez'],['AR','Nicolás','Álvarez'],
- ['MX','Diego','Hernández'],['MX','Ximena','García'],['MX','Emiliano','Martínez'],['MX','Regina','Ramírez'],['MX','Santiago','Torres'],['MX','Fernanda','Cruz'],
- ['ES','Hugo','Navarro'],['ES','Lucía','Moreno'],['ES','Pablo','Jiménez'],['ES','Carmen','Ruiz'],['ES','Álvaro','Serrano'],
- ['CO','Sebastián','Ríos'],['CO','Mariana','Cárdenas'],['CO','Andrés','Ospina'],['CO','Daniela','Restrepo'],
- ['PE','Renzo','Quispe'],['PE','Valeria','Huamán'],['PE','Gonzalo','Paredes'],['UY','Bruno','Pereira'],['UY','Agustina','Rodríguez'],
- ['VE','Luis','Medina'],['VE','Andrea','Briceño'],['EC','Mateo','Andrade'],['BO','Gabriela','Rocha'],['PY','Rodrigo','Giménez'],
- ['BR','Gabriel','Souza'],['BR','Beatriz','Oliveira'],['BR','Lucas','Almeida'],['US','Jake','Miller'],['US','Emma','Johnson'],['US','Tyler','Brooks'],
- ['PT','Tiago','Ferreira'],['IT','Giulia','Bianchi'],['FR','Léa','Martin'],['DE','Jonas','Weber'],['JP','Haruto','Sato'],['KR','Minjun','Kim'],['CA','Olivia','Tremblay'],['GB','Oliver','Smith'],
- ['CL','Maximiliano','Navarrete'],['CL','Isidora','Carrasco'],['AR','Juana','Acosta']];
-const NICK={Matías:'mati',Sofía:'sofi',Benjamín:'benja',Martina:'tini',Vicente:'vicho',Catalina:'cata',Tomás:'tomi',Josefa:'jose',Agustín:'agus',Antonia:'anto',Joaquín:'joaco',Florencia:'flor',Cristóbal:'cris',Javiera:'javi',Ignacio:'nacho',Constanza:'coni',
- Lautaro:'lauti',Valentina:'vale',Facundo:'facu',Camila:'cami',Micaela:'mica',Nicolás:'nico',Emiliano:'emi',Fernanda:'fer',Santiago:'santi',Sebastián:'seba',Mariana:'mari',Daniela:'dani',Gabriela:'gabi',Maximiliano:'maxi',Isidora:'isi',Agustina:'agus',Rodrigo:'rodri',Gabriel:'gabo',Beatriz:'bia'};
+// ================= bots: 160 jugadores con nombres como en TikTok, todos distintos =================
+const FNM=['Matías','Sofía','Benjamín','Martina','Vicente','Catalina','Tomás','Josefa','Agustín','Antonia','Joaquín','Florencia','Cristóbal','Javiera','Ignacio','Constanza','Lautaro','Valentina','Facundo','Camila',
+ 'Thiago','Micaela','Nicolás','Diego','Ximena','Emiliano','Regina','Santiago','Fernanda','Hugo','Lucía','Pablo','Carmen','Álvaro','Sebastián','Mariana','Andrés','Daniela','Renzo','Valeria','Gonzalo','Bruno',
+ 'Agustina','Luis','Andrea','Mateo','Gabriela','Rodrigo','Maximiliano','Isidora','Juana','Felipe','Francisca','Bastián','Amanda','Martín','Paula','Kevin','Scarlett','Dayana','Brayan','Anahí','Alonso','Emilia',
+ 'Gaspar','Trinidad','Damián','Renata','Simón','Pía','Julián','Rocío','Esteban','Karla','Jorge','Elena','Óscar','Ariana','Franco','Belén','Iván','Josefina','Cristian','Macarena','Leandro','Abril','Alexis','Noelia'];
+const LNM=['González','Muñoz','Rojas','Díaz','Pérez','Soto','Contreras','Silva','Martínez','Sepúlveda','Morales','Rodríguez','López','Fuentes','Hernández','Torres','Araya','Flores','Espinoza','Valenzuela',
+ 'Castillo','Tapia','Reyes','Gutiérrez','Castro','Vargas','Álvarez','Vásquez','Sánchez','Fernández','Ramírez','Carrasco','Gómez','Cortés','Herrera','Núñez','Jara','Vergara','Rivera','Figueroa','Riquelme',
+ 'García','Bravo','Navarro','Vega','Molina','Campos','Sandoval','Orellana','Cárdenas','Olivares','Alarcón','Gallardo','Ortiz','Garrido','Salazar','Guzmán','Saavedra','Navarrete','Aguilera','Parra','Romero',
+ 'Aravena','Vidal','Pizarro','Quispe','Ospina','Pereira','Medina','Acosta','Ríos','Paredes','Benítez','Sosa','Cruz','Mendoza'];
+const NICK={Matías:'mati',Sofía:'sofi',Benjamín:'benja',Martina:'tini',Vicente:'vicho',Catalina:'cata',Tomás:'tomi',Josefa:'jose',Agustín:'agus',Antonia:'anto',Joaquín:'joaco',Florencia:'flor',Cristóbal:'cris',
+ Javiera:'javi',Ignacio:'nacho',Constanza:'coni',Lautaro:'lauti',Valentina:'vale',Facundo:'facu',Camila:'cami',Micaela:'mica',Nicolás:'nico',Emiliano:'emi',Fernanda:'fer',Santiago:'santi',Sebastián:'seba',
+ Mariana:'mari',Daniela:'dani',Gabriela:'gabi',Maximiliano:'maxi',Isidora:'isi',Agustina:'agus',Rodrigo:'rodri',Francisca:'fran',Bastián:'basti',Trinidad:'trini',Josefina:'jose',Macarena:'maca',
+ Leandro:'lean',Cristian:'cris',Alexis:'ale',Gonzalo:'gonza',Esteban:'tebi',Andrés:'andy',Valeria:'vale',Renata:'reni',Julián:'juli',Ximena:'xime',Emilia:'emi',Felipe:'feli',Santino:'santi'};
+// cuentas que no usan su nombre real (gente de gimnasio, calistenia, etc.)
+const NONAME=['gymrat.cl','notyourcoach','solo.entreno','unrepmas','calis.santiago','fit.diario','losdelgym','otrodiamas_','modobestia','tryhard.fit','dalequesepuede','noexcusas.cl','repsyrisas',
+ 'elprofe.fit','sinexcusas22','core.club','barrasyparalelas','piernas.nunca','dia.de.pierna','entrenoencasa','mood.gym','lunes.de.pecho','sudor.y.cafe','pesa.rusa','nomasexcusas','zzz.entrena'];
+const EMJ=['🤍','⚡','🌙','✨','💪','🦋','🔥','🍓','🖤','☁️'];
 const deacc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const BIOS={lo:['Empecé hace un mes, voy de a poco.','Me inscribí por un reto con mi hermano.','Primer año entrenando en serio.','Entreno en la pieza antes de dormir.','Volviendo después de una lesión de hombro.','Mi meta: 20 lagartijas seguidas.','Me ganó mi primo, vengo por la revancha.'],
- mid:['Estudiante. Entreno antes de clases.','Fútbol los domingos, core todos los días.','Calistenia en la plaza los fines de semana.','Mamá de dos: 15 minutos al día y sin excusas.','Trabajo de noche, entreno de madrugada.','Corro 10K y hago plancha los martes.','Quiero llegar a Oro antes de fin de mes.','Entreno con mi papá, él me lleva ventaja.'],
- hi:['Profe de educación física.','Crossfit 4 veces por semana.','Ex nadador, ahora calistenia.','Preparándome para las pruebas de la PDI.','Entreno a otros, pero acá compito yo.','Tres años sin faltar un día.','Calistenia competitiva. Siempre técnica primero.']};
-(()=>{const r=mulberry(20261222),ppl=shuffle(BOTPPL.slice(),r),used=new Set();
- ROSTER.forEach((b,i)=>{const [cc,fn,ln]=ppl[i%ppl.length];b.fn=fn;b.ln=ln;b.cc=cc;b.name=fn+' '+ln[0]+'.';
-  const nk=deacc(NICK[fn]||fn),f=deacc(fn),l=deacc(ln),n2=String(10+Math.floor(r()*89));
-  const pats=[nk+'.'+l,nk+'_'+l,f+l.slice(0,3)+n2,nk+'.fit',f+'_'+l[0]+n2,nk+l,f+'.'+l,'the'+nk+n2.slice(0,1)];let u='';for(let k=0;k<pats.length&&!u;k++){const c=pats[(i+k)%pats.length].replace(/[^a-z0-9_.]/g,'').slice(0,16);if(!used.has(c))u=c}
-  b.u=u||(f+i);used.add(b.u);
+const BIOS={lo:['Empecé hace un mes, voy de a poco.','Me inscribí por un reto con mi hermano.','Primer año entrenando en serio.','Entreno en la pieza antes de dormir.','Volviendo después de una lesión de hombro.','Mi meta: 20 lagartijas seguidas.','Me ganó mi primo, vengo por la revancha.','No sé hacer plancha más de 30 s, todavía.','Mi mamá me inscribió jaja'],
+ mid:['Estudiante. Entreno antes de clases.','Fútbol los domingos, core todos los días.','Calistenia en la plaza los fines de semana.','Mamá de dos: 15 minutos al día y sin excusas.','Trabajo de noche, entreno de madrugada.','Corro 10K y hago plancha los martes.','Quiero llegar a Oro antes de fin de mes.','Entreno con mi papá, él me lleva ventaja.','Día de pierna = sentadillas hasta llorar.','Gym 4 días, acá el resto.'],
+ hi:['Profe de educación física.','Crossfit 4 veces por semana.','Ex nadador, ahora calistenia.','Preparándome para las pruebas de la PDI.','Entreno a otros, pero acá compito yo.','Tres años sin faltar un día.','Calistenia competitiva. Siempre técnica primero.','Powerlifting y mucha sentadilla.']};
+const CCW=['CL','CL','CL','CL','CL','CL','AR','AR','MX','MX','PE','CO','ES','UY','EC','VE','BO','PY','CL','AR'];
+function botIdent(i,r,used,usedN){const fn=pick(FNM,r),ln=pick(LNM,r),f=deacc(fn),l=deacc(ln),nk=deacc(NICK[fn]||fn),n2=String(Math.floor(r()*90)+10),yr=String(1997+Math.floor(r()*11));
+ const vow=nk.replace(/([aeiou])$/,'$1$1$1');const xsw=nk.replace(/a/,'x');
+ const H=[nk+'.'+l,nk+'_'+l,f+l[0]+n2,nk+l+'_',"its"+nk,'not'+nk,vow,nk+'.'+l.slice(0,3),f+'.'+yr,nk+'_cl',xsw+'.'+l.slice(0,4),nk+'.fit','soy'+nk,f+'_'+l,nk+l[0]+'_',l+'.'+nk,nk+n2,f+'.'+l+'_'];
+ let u='';for(let k=0;k<30&&!u;k++){const c=(k<20?pick(H,r):nk+(k*7+i)).replace(/[^a-z0-9_.]/g,'').slice(0,18);if(c.length>=4&&!used.has(c))u=c}used.add(u);
+ const mode=r();let name;
+ if(mode<.2)name=fn+' '+ln;else if(mode<.32)name=(NICK[fn]?nk.charAt(0).toUpperCase()+nk.slice(1):fn)+' '+ln[0]+'.';
+ else if(mode<.44)name=nk+' '+pick(EMJ,r);else if(mode<.54)name=fn.toLowerCase();else if(mode<.62)name=(nk+' '+l.slice(0,1)).toLowerCase();else name=u;
+ if(name.length>15)name=fn;if(usedN.has(name.toLowerCase()))name=u.length<=15?u:fn+' '+ln[0]+'.'+(i%9);usedN.add(name.toLowerCase());return{fn,ln,u,name}}
+(()=>{const r=mulberry(20261222),used=new Set(),usedN=new Set(),noname=shuffle(NONAME.slice(),r);
+ // 96 bots nuevos repartidos por todos los niveles
+ for(let i=64;i<160;i++){const k=i-64,base=Math.round(2400*Math.pow((k+.2+r()*.8)/96,1.3));
+  const pool=base<450?['novato','novato','explosivo','metronomo','showman','remontador','tanque']:base<1200?['explosivo','metronomo','remontador','presionador','showman','tanque','calculador','veterano']:['veterano','calculador','presionador','metronomo','remontador','explosivo','tanque','showman'];
+  const pers=pick(pool,r);let sp=[.86+r()*.28,.86+r()*.28,.86+r()*.28];const m=(sp[0]+sp[1]+sp[2])/3;sp=sp.map(x=>x/m);if(pers==='tanque')sp[2]*=1.12;const av=AVL[Math.floor(r()*AVL.length)];
+  const b={id:'r'+i,name:'',cc:'CL',av:av.id,avBg:pick(AVBG,r),pers,skill:clamp(Math.exp(gauss(r)*.07),.88,1.14),base,rp:{pushup:Math.round(base*sp[0]),situp:Math.round(base*sp[1]),plank:Math.round(base*sp[2])},
+   dorsal:1+Math.floor(r()*99),bio:'',frame:base>1500?'diamante':base>900?'oro':base>500?'coral':'none',card:'auto',bot:true};ROSTER.push(b);BOTM[b.id]=b}
+ ROSTER.forEach((b,i)=>{const id=botIdent(i,r,used,usedN);Object.assign(b,id);b.cc=pick(CCW,r);
+  if(i%6===3&&noname.length){const h=noname.pop();b.u=h;b.name=h.length>15?h.slice(0,15):h;used.add(h)}
+  b.rp.squat=b.rp.squat??Math.round(b.base*(.86+r()*.28));
   const tier=b.base<450?'lo':b.base<1300?'mid':'hi';b.bio=pick(BIOS[tier],r);
   b.lv=Math.max(2,Math.round(3+b.base/42+r()*6));b.gp=Math.round(12+b.base/6+r()*90);b.wr=Math.round(clamp(38+b.base/90+gauss(r)*7,22,81));
-  b.fav=EXK[Math.floor(r()*3)];b.since=1+Math.floor(r()*20);b.bot=true})})();
+  b.fav=EXK[Math.floor(r()*EXK.length)];b.since=1+Math.floor(r()*20);b.bot=true})})();
 // usuario realista y edad de la cuenta en la ficha del bot
 const botSeen=b=>{const h=(hashStr(b.id+todayKey())%600)+5;return h<60?'hace '+h+' min':'hace '+Math.floor(h/60)+' h'};
 
@@ -2201,11 +2232,11 @@ const BADW=/(put[ao]|weon|hue[vb]on|culia|conch|maric|mierd|pene|verga|poll[ao]|
 const cleanName=s=>BADW.test(deacc(s))?'Atleta':s;
 function pubCard(P){const S=pStats(P);return{v:NETV,pid:NET.me.pid,fid:P.fid,n:sStr(P.name,18),u:P.u||'',a:P.av,b:P.avBg,fr:P.frame,k:P.cc,ti:sStr(P.title,30),lv:P.level,m:S.media,
  e:EXK.map(e=>eloOf(P,e)),r:EXK.map(e=>P.rank[e].rp),w:P.soc.duelW||0,tw:P.tWon||0,st:NET.st}}
-function sanPub(d){if(!d||typeof d!=='object')return null;const a=(x,n)=>Array.isArray(x)?x.slice(0,n):[];const e=a(d.e,3),r=a(d.r,3);
+function sanPub(d){if(!d||typeof d!=='object')return null;const a=(x,n)=>Array.isArray(x)?x.slice(0,n):[];const e=a(d.e,4),r=a(d.r,4);
  return{pid:String(d.pid||'').slice(0,20),fid:String(d.fid||'').replace(/[^a-z0-9]/g,'').slice(0,16),name:cleanName(sStr(d.n,18)||'Atleta'),u:BADW.test(String(d.u))?'':normU(d.u).slice(0,16),av:AVM[d.a]?d.a:'pesa',avBg:/^#[0-9a-f]{6}$/i.test(d.b||'')?d.b:'',frame:FRAMES.find(f=>f.id===d.fr)?d.fr:'none',
-  cc:/^[A-Z]{2}$/.test(d.k||'')?d.k:'',title:sStr(d.ti,30),level:sInt(d.lv,1,999),media:sInt(d.m,40,99),elo:{pushup:sInt(e[0]||800,100,4000),situp:sInt(e[1]||800,100,4000),plank:sInt(e[2]||800,100,4000)},
-  rp:{pushup:sInt(r[0],0,9999),situp:sInt(r[1],0,9999),plank:sInt(r[2],0,9999)},w:sInt(d.w,0,1e6),tw:sInt(d.tw,0,1e5),st:['menu','jugando','buscando','sala','grupo'].includes(d.st)?d.st:'menu',on:d.on?1:0,t:sInt(d.t,0,9e12)}}
-const eloAvgOf=o=>Math.round((o.elo.pushup+o.elo.situp+o.elo.plank)/3);
+  cc:/^[A-Z]{2}$/.test(d.k||'')?d.k:'',title:sStr(d.ti,30),level:sInt(d.lv,1,999),media:sInt(d.m,40,99),elo:{pushup:sInt(e[0]||800,100,4000),situp:sInt(e[1]||800,100,4000),plank:sInt(e[2]||800,100,4000),squat:sInt(e[3]||800,100,4000)},
+  rp:{pushup:sInt(r[0],0,9999),situp:sInt(r[1],0,9999),plank:sInt(r[2],0,9999),squat:sInt(r[3],0,9999)},w:sInt(d.w,0,1e6),tw:sInt(d.tw,0,1e5),st:['menu','jugando','buscando','sala','grupo'].includes(d.st)?d.st:'menu',on:d.on?1:0,t:sInt(d.t,0,9e12)}}
+const eloAvgOf=o=>Math.round(EXK.reduce((s,e)=>s+(o.elo[e]||800),0)/EXK.length);
 const isOn=x=>!!x&&x.on&&Date.now()-x.last<150e3;
 const blocked=pid=>{const P=cur();return !!(P&&P.blk&&P.blk.includes(pid))};
 
@@ -2272,7 +2303,7 @@ const duoDur=e=>e==='plank'?60:45;
 function rmCard(P,ex){return{n:sStr(P.name,18),u:P.u||'',a:P.av,b:P.avBg,fr:P.frame,k:P.cc,e:ex?eloOf(P,ex):eloAll(P),m:pStats(P).media,lv:P.level,fid:P.fid}}
 function rmSanCard(c){c=c||{};return{n:cleanName(sStr(c.n,18))||'Atleta',u:normU(c.u).slice(0,16),a:AVM[c.a]?c.a:'pesa',b:/^#[0-9a-f]{6}$/i.test(c.b||'')?c.b:'',fr:FRAMES.find(f=>f.id===c.fr)?c.fr:'none',k:/^[A-Z]{2}$/.test(c.k||'')?c.k:'',e:sInt(c.e||800,100,4000),m:sInt(c.m,40,99),lv:sInt(c.lv,1,999),fid:String(c.fid||'').replace(/[^a-z0-9]/g,'').slice(0,16),bid:BOTM[c.bid]?c.bid:undefined}}
 const avOfC=c=>({av:c.a,avBg:c.b,frame:c.fr,name:c.n});
-const rmDefOf=d=>d?{id:String(d.id).slice(0,20),n:sStr(d.n,30),ex:(d.ex||[]).filter(e=>EXK.includes(e)).slice(0,4),dur:(d.dur||[]).map(x=>sInt(x,10,180)).slice(0,4),prize:(d.prize||[]).map(x=>sInt(x,0,5000)).slice(0,3)}:null;
+const rmDefOf=d=>d?{id:String(d.id).slice(0,20),n:sStr(d.n,30),ex:(d.ex||[]).filter(e=>EXK.includes(e)).slice(0,5),dur:(d.dur||[]).map(x=>sInt(x,10,180)).slice(0,5),size:sInt(d.size||8,2,32),prize:(d.prize||[]).map(x=>sInt(x,0,5000)).slice(0,3)}:null;
 
 // ---------- abrir, salir, enviar ----------
 async function rmOpen(o){rmLeave(true);const P=cur();const code=o.code||newCode();const {topic,key}=await lvKeys(code);const md=RMODE[o.mode]||RMODE.duel;
@@ -2310,7 +2341,7 @@ function rmOn(o){const R=RM.r,me=R.me,f=o.f;const p=R.pl[f];if(p)p.last=Date.now
  if(o.t==='bye'){if(p){p.gone=1;if(isHost()&&R.ph==='lobby'&&!p.bot)delete R.pl[f];toast(p.c.n+' salió de la sala');rmDirty();rmUi()}return}
  if(o.t==='rtc'||o.t==='img'){if(o.to===me)rtcIn(f,o);return}}
 function rmApply(o){const R=RM.r,me=R.me;const was=R.ph,wasEp=R.ep;
- Object.assign(R,{mode:RMODE[o.mode]?o.mode:R.mode,ex:EXK.includes(o.ex)?o.ex:R.ex,dur:sInt(o.dur,10,300),def:rmDefOf(o.def),cap:sInt(o.cap,2,8),ph:String(o.ph),ep:sInt(o.ep,0,1e4),rd:sInt(o.rd,0,9),dl:+o.dl||0,exp:+o.exp||R.exp,U:Array.isArray(o.U)?o.U:[],X:Array.isArray(o.X)?o.X:[],L:Array.isArray(o.L)?o.L:[]});
+ Object.assign(R,{mode:RMODE[o.mode]?o.mode:R.mode,ex:EXK.includes(o.ex)?o.ex:R.ex,dur:sInt(o.dur,10,300),def:rmDefOf(o.def),cap:sInt(o.cap,2,16),ph:String(o.ph),ep:sInt(o.ep,0,1e4),rd:sInt(o.rd,0,9),dl:+o.dl||0,exp:+o.exp||R.exp,U:Array.isArray(o.U)?o.U:[],X:Array.isArray(o.X)?o.X:[],L:Array.isArray(o.L)?o.L:[]});
  R.tm=(RMODE[R.mode]||{}).tm||0;const seen=new Set();
  for(const a of (o.P||[])){const [pid,c,ut,bot,al,rdy,sc,gone,rm]=a;if(typeof pid!=='string')continue;seen.add(pid);const q=R.pl[pid]||(R.pl[pid]={pid,last:Date.now()});
   q.c=pid===me&&q.c?q.c:rmSanCard(c);q.ut=String(ut||pid);q.bot=!!bot;q.al=!!al;q.gone=!!gone;q.rm=!!rm;if(pid!==me){q.rdy=!!rdy;q.sc=wasEp===R.ep?Math.max(q.sc||0,sInt(sc,0,9999)):sInt(sc,0,9999)}else if(wasEp!==R.ep)q.sc=0}
@@ -2406,7 +2437,7 @@ function rmResolve(){const R=RM.r,P=cur();if(!R||!P)return;const me=R.me;
   lines.push(eloTxt(eloUpd(P,ex,oppE,res)));const humOpp=R.U[ou].some(pid=>!pid.startsWith('bot:'));
   const isFinal=R.ph==='final'&&lg===R.L[R.L.length-1];
   if(['duel','ranked','friendly','duo'].includes(R.mode)){
-   const d=R.mode==='ranked'?(res==='win'?25+Math.min(10,Math.abs(sm-so)):res==='draw'?6:-10):R.mode==='friendly'?(res==='win'?8:res==='draw'?3:0):R.mode==='duo'?(res==='win'?20:res==='draw'?5:-6):(res==='win'?25+Math.min(10,sm-so):res==='draw'?6:-8);
+   const d=R.mode==='ranked'?(res==='win'?rankWinD(P,ex,Math.abs(sm-so))+8:res==='draw'?8:rankLossD(P,Math.abs(sm-so))):R.mode==='friendly'?(res==='win'?8:res==='draw'?3:0):R.mode==='duo'?(res==='win'?20:res==='draw'?5:-6):(res==='win'?25+Math.min(10,sm-so):res==='draw'?6:-8);
    if(d)lines.push(rpTxt(rpAdd(P,ex,d),ex));const coins=res==='win'?(R.mode==='friendly'?15:30):res==='draw'?12:5;P.coins+=coins;lines.push('+'+coins+' monedas');
    if(R.mode==='ranked'){const K=P.rank[ex];if(res==='win'){K.w++;P.wins++;P.streak++;P.bestStreak=Math.max(P.bestStreak,P.streak)}else if(res==='loss'){K.l++;P.streak=0}else K.d++}
    if(humOpp){P.soc.duelP=(P.soc.duelP||0)+1;if(res==='win')P.soc.duelW=(P.soc.duelW||0)+1;for(const pid of R.U[ou]){const q=R.pl[pid];if(q&&q.c.fid)duelRec(P,q.c.fid,res)}}
@@ -2417,7 +2448,7 @@ function rmResolve(){const R=RM.r,P=cur();if(!R||!P)return;const me=R.me;
  if(R.ph==='final'&&!R.rw.fin&&(R.mode==='tour'||R.mode==='tour2')){const ui=rmUnitOf(R,me);if(ui<0)return;const last=R.L[R.L.length-1].m[0];const nR=R.L.length;
   let rdOut=R.L.findIndex(lg=>lg.m.some(x=>(x.a===ui||x.b===ui)&&x.w!==ui));const place=rdOut<0?1:rdOut===nR-1?2:rdOut===nR-2?3:5;
   const def=R.def||{n:RMODE[R.mode].n,prize:[400,200,90],ex:[R.ex]};const prize=place<=3?(def.prize[place-1]||50):25;const lines=[];P.coins+=prize;lines.push('+'+prize+' monedas');P.tPlayed=(P.tPlayed||0)+1;
-  const bon=place===1?60:place===2?35:place===3?20:5;for(const e of [...new Set(def.ex||[R.ex])])lines.push('Torneo: '+rpTxt(rpAdd(P,e,bon),e));
+  const bon=place===1?100:place===2?60:place===3?30:10;for(const e of [...new Set(def.ex||[R.ex])])lines.push('Torneo: '+rpTxt(rpAdd(P,e,bon),e));
   if(place===1){P.tWon=(P.tWon||0)+1;P.trophies.unshift({n:(def.n||RMODE[R.mode].n)+' en vivo',t:Date.now(),p:1});const tw=R.mode==='tour2'?'duo':def.id&&def.id.startsWith('sem')?'sem':def.id;const t=TITLES.find(x=>x.tw===tw)||TITLES.find(x=>x.tw==='live');if(t){const nw=!P.owned.title.includes(t.id);titleGive(P,t.id);lines.push((nw?'Nuevo título: ':'Título: ')+'«'+t.id+'» (equipado)')}}
   else if(place===2){P.trophies.unshift({n:(def.n||RMODE[R.mode].n)+' en vivo',t:Date.now(),p:2});const t=TITLES.find(x=>x.tw==='final');if(t&&!P.owned.title.includes(t.id)){titleGive(P,t.id);lines.push('Nuevo título: «'+t.id+'»')}}
   R.rw.fin={place,lines,champ:rmUnitName(R,last.w)}}
@@ -2485,7 +2516,7 @@ function mmPick(){const s=MM.s,me=mmElo(),win=150+25*(Date.now()-s.t0)/1000*(win
 async function mmTick(){const s=MM.s;if(!s)return;const R=RM.r;
  if(s.phase==='look'){const a=mmPick();if(a)return mmJoin(a);if(Date.now()-s.t0>s.look){s.phase='host';const P=cur();
    const un=s.unit?s.unit.map(u=>({pid:u.pid,c:u.c})):null;const dur=s.mode==='ranked'?rankedDur(s.ex,P.rank[s.ex].rp):s.mode==='duo'?duoDur(s.ex):s.mode==='friendly'?60:null;
-   await rmOpen({host:true,mode:s.mode,ex:s.ex,dur,def:s.def,auto:true,qid:s.q,cap:s.mode==='tour'?8:undefined,un,pt:s.pt});s.code=RM.r.code;ptTell();mmUi()}}
+   await rmOpen({host:true,mode:s.mode,ex:s.ex,dur,def:s.def,auto:true,qid:s.q,cap:s.mode==='tour'?Math.min(16,(s.def&&s.def.size)||8):undefined,un,pt:s.pt});s.code=RM.r.code;ptTell();mmUi()}}
  else if(s.phase==='join'){if(Date.now()-s.jt>5000)mmJoinFail()}
  else if(s.phase==='host'&&R&&R.code===s.code){if(R.ph==='lobby'){const free=R.cap-rmHumans(R).length;
    if(Date.now()-(s.adT||0)>2000&&free>0){s.adT=Date.now();mmSendQ({t:'ad',code:R.code,h:NET.me.pid,mode:s.mode,e:mmElo(),n:rmHumans(R).length,sz:free,cap:R.cap})}
@@ -2666,7 +2697,7 @@ function dirListHTML(P){const me=NET.me&&NET.me.pid;const q=deacc(DIRQ);let L=[.
 window.__dq=v=>{DIRQ=v;clearTimeout(window.__dqT);window.__dqT=setTimeout(()=>{const l=$('#dirList');if(l)l.innerHTML=dirListHTML(cur())},180)};
 function worldHTML(P){const me=NET.me?{...sanPub({...pubCard(P),on:1,t:Date.now()}),me:1,last:Date.now()}:null;const v=d=>WRK==='elo'?eloAvgOf(d):WRK==='media'?d.media:d.elo[WRK];
  const L=[...DIR.values()].filter(d=>!me||d.pid!==me.pid).filter(d=>!blocked(d.pid));if(me)L.push(me);L.sort((a,b)=>v(b)-v(a));const top=L.slice(0,100);const mi=me?L.indexOf(me):-1;
- return `<section class="sec"><div class="chips" style="margin-bottom:10px">${[['elo','Elo promedio'],['pushup','Lagartijas'],['situp','Abdominales'],['plank','Plancha'],['media','Media']].map(([k,l])=>`<button class="chip ${WRK===k?'on':''}" data-act="w-rk" data-arg="${k}">${l}</button>`).join('')}</div>
+ return `<section class="sec"><div class="chips" style="margin-bottom:10px">${[['elo','Elo promedio'],['pushup','Lagartijas'],['situp','Abdominales'],['plank','Plancha'],['squat','Sentadillas'],['media','Media']].map(([k,l])=>`<button class="chip ${WRK===k?'on':''}" data-act="w-rk" data-arg="${k}">${l}</button>`).join('')}</div>
  ${mi>=0?`<p class="mut" style="margin:0 0 8px;font-weight:700">Tu puesto: ${mi+1} de ${L.length}</p>`:''}
  <div class="card" style="padding:6px">${top.map((d,i)=>`<${d.me?'div':'button'} class="lb ${d.me?'me':''}" ${d.me?'':`data-act="u-open" data-arg="${esc(d.pid)}"`}><span class="pos">${i+1}</span>${avatar(d,38)}<div><div class="n">${esc(d.name)}${d.me?' (tú)':''} ${flag(d.cc)}</div><small>${d.u?'@'+esc(d.u)+' · ':''}${isOn(d)?'en línea':'visto '+agoTxt(d.last)}</small></div><span class="mdc">${v(d)}</span></${d.me?'div':'button'}>`).join('')}</div>
  <p class="mut" style="font-size:13px">Ranking de todas las cuentas que han abierto AllcomFit últimamente. Se actualiza solo. Los bots no cuentan.</p></section>`}
@@ -2708,14 +2739,14 @@ function navBadge(P){if(!P)return;const n=P.chs.filter(c=>c.dir==='in'&&c.st==='
  const h=e.querySelector('h2');if(h&&!e.querySelector('.lvnote')){const p=document.createElement('p');p.className='note lvnote';p.innerHTML='<b>En vivo:</b> se juega con la cámara en vivo. Cuando todos estén listos, empieza la cuenta atrás a la vez.';h.after(p)}
  if(window.__ACF_FAKE&&!e.querySelector('[data-act=t-fake]'))e.querySelector('.opts').insertAdjacentHTML('afterbegin','<button class="btn" data-act="t-fake">Modo prueba</button>')}}
 {const _u=updCheck;updCheck=(tc,res)=>{_u(tc,res);if(M&&M.cfg&&M.cfg.live)rmCheckUi()}}
-{const _c=renderCtl;renderCtl=()=>{_c();if(M&&M.cfg&&M.cfg.live&&(M.state==='run'||M.state==='countdown')){const b=$('#mCtl [data-act=m-end]');if(b)b.textContent='Rendirse';$('#mCtl').insertAdjacentHTML('afterbegin',`<div class="emo">${['💪','🔥','😂','👏','😱'].map(x=>`<button data-act="lv-emo" data-arg="${x}" aria-label="Reacción ${x}">${x}</button>`).join('')}</div>`)}}}
+{const _c=renderCtl;renderCtl=()=>{_c();if(M&&M.cfg&&M.cfg.live&&(M.state==='run'||M.state==='countdown')){const b=$('#mCtl [data-act=m-end]');if(b)b.textContent='Rendirse';$('#mCtl').insertAdjacentHTML('afterbegin',`<div class="emo">${emoList().map(x=>`<button data-act="lv-emo" data-arg="${x}" aria-label="Reacción ${x}">${x}</button>`).join('')}</div>`)}}}
 {const _a=showAnnul;showAnnul=why=>{_a(why);const R=RM.r;if(M&&M.cfg&&M.cfg.live&&R){const me=R.pl[R.me],ep=R.runEp||R.ep;if(me)me.end={ep,n:0,ann:true};rmSend({t:'end',ep,n:0,ann:true});rmDirty();
  const e=$('#mPrep .res');if(e)e.insertAdjacentHTML('beforeend','<p class="mut">Esta ronda cuenta como 0.</p>');const rd=$('#mPrep [data-act=r-redo]');if(rd)rd.remove()}}}
 {const _ri=raceInit;raceInit=()=>{_ri();const R=RM.r;if(!(M&&M.cfg&&M.cfg.live&&R&&R.tm))return;const n=$('#mRace .rr:not(.op) .nm2');if(n){const pr=rmMyPair(R);n.textContent='Tu equipo: '+(pr?rmUnitName(R,pr.mine):'Tú')}}}
 {const _rr=renderRace;renderRace=(me,op)=>{const R=RM.r;if(M&&M.cfg&&M.cfg.live&&R&&R.tm){const pr=rmMyPair(R);if(pr)me=rmUnitScore(R,pr.mine)}_rr(me,op)}}
 {const _g=goLive;goLive=async(...a)=>{await _g(...a);if(M&&M.cfg&&M.cfg.live){rtcSync();rmCheckUi()}}}
 {const _cm=closeMatch;closeMatch=()=>{_cm();rtcShow()}}
-{const _sr=startRun;startRun=()=>{_sr();if(M&&M.fake){clearInterval(M.fkT);M.fkT=setInterval(()=>{if(!M||M.state!=='run'){if(!M||M.state==='done')clearInterval(M&&M.fkT);return}const c=M.counter;c.count++;c.times.push(+((performance.now()-M.t0)/1000).toFixed(2));scoreEv('rep')},1000/M.fake)}}}
+{const _sr=startRun;startRun=()=>{_sr();if(M&&M.fake){clearInterval(M.fkT);M.fkT=setInterval(()=>{if(!M||M.state!=='run'){if(!M||M.state==='done')clearInterval(M&&M.fkT);return}const c=M.counter;if(M.ex==='plank'){c.hold=(c.hold||0)+1;scoreEv('sec');return}c.count++;c.times.push(+((performance.now()-M.t0)/1000).toFixed(2));scoreEv('rep')},1000/M.fake)}}}
 {const _sm=stopMedia;stopMedia=()=>{if(M)clearInterval(M.fkT);_sm()}}
 const _showRes2=showResults;showResults=o=>{_showRes2(o);netStatus(RM.r?'sala':'menu')};
 
@@ -2771,6 +2802,72 @@ Object.assign(A,{
 {const _lo=A.logout;A.logout=(...a)=>{netStop();return _lo(...a)}}
 {const _tb=A.tab;A.tab=a=>{if(TABMAP[a]){SEG[TABMAP[a][0]]=TABMAP[a][1];a=TABMAP[a][0]}_tb(a)}}
 window.__net={fake:r=>{if(M)M.fake=r},NET,DIR,RM,MM,PT,RTC,netStart,netStop,mmStart,rmOpen,rmLeave,ptOpen,isOn,onlineN};
+
+// ================= v4: sentadillas, ascenso rápido, medallas como título, tienda ampliada y app más ordenada =================
+// perfiles antiguos: agrega lo que falta para las sentadillas y los potenciadores
+{const _f=fixProfile;fixProfile=function(p){const r=_f(p);const q=r&&r.rank?r:p;
+ for(const e of EXK){q.rank[e]=q.rank[e]||{rp:0,w:0,l:0,d:0,best:0};for(const k of ['totals','count'])if(q[k]&&q[k][e]==null)q[k][e]=0;for(const k of ['pb','pbRun'])if(q[k]&&!q[k][e])q[k][e]={}}
+ q.boost=Object.assign({rp2:0,shield:0,xp2:0},q.boost||{});q.emoPk=Array.isArray(q.emoPk)?q.emoPk:[];return r}}
+try{for(const P of Object.values(ST.accs||{}))fixProfile(P)}catch(e){}
+
+// ---------- subir de rango es más rápido ----------
+function fastClimb(P,ex){const d=eloOf(P,ex)-(800+P.rank[ex].rp*.55);return d>=60?2:d>=25?1.5:1}
+function rankWinD(P,ex,margin,out){let d=30+Math.min(20,margin*2)+(P.streak>=6?25:P.streak>=4?15:P.streak>=2?8:0);const f=fastClimb(P,ex);d=Math.round(d*f);if(out&&f>1)out.fast=f;
+ if(P.boost&&P.boost.rp2>0){d*=2;P.boost.rp2--;if(out)out.rp2=1}return d}
+function rankLossD(P,margin,out){if(P.boost&&P.boost.shield>0){P.boost.shield--;if(out)out.shield=1;return 0}return -(margin<=1?8:12)}
+{const _c=compAfter;compAfter=o=>{const L=_c(o);if(o.fast)L.push('Ascenso rápido ×'+o.fast+': tu Elo está por encima de tu rango');if(o.rp2)L.push('Doble PR aplicado ('+cur().boost.rp2+' restantes)');if(o.shield)L.push('Escudo de rango: no perdiste PR');if(o.xp2)L.push('Doble XP aplicado');return L}}
+
+// ---------- sentadillas: misión, logros y plan ----------
+MDEF.sq60={txt:'Haz 60 sentadillas',goal:60,ty:'reps',ex:'squat',rw:60};
+ACH.push({id:'sq50',n:'Piernas de acero',d:'50 sentadillas en una serie',rw:150,ck:P=>maxPB(P,'squat')>=50},{id:'sq100',n:'Día de pierna',d:'100 sentadillas en una serie',rw:400,ck:P=>maxPB(P,'squat')>=100},
+ {id:'all4',n:'Completo',d:'Haz una serie de cada uno de los 4 ejercicios',rw:200,ck:P=>EXK.every(e=>maxPB(P,e)>0)});
+PLANS.push({id:'sq21',n:'Piernas 21 días',d:'De 30 a 100 sentadillas al día, sumando tus series.',days:21,mk:i=>({squat:ramp(i,21,30,100)}),rw:450});
+
+// ---------- medallas como título ----------
+const medT=a=>'🏅 '+a.n;
+for(const a of ACH)if(!TITLES.find(t=>t.id===medT(a)))TITLES.push({id:medT(a),p:0,req:a.id,med:1});
+TITLES.push({id:'Sin excusas',p:150},{id:'Puro esfuerzo',p:120},{id:'Gym rat',p:200},{id:'Día de pierna',p:200},{id:'Modo bestia',p:250},{id:'Calistenia',p:150},{id:'Disciplina',p:300},{id:'Main character',p:350},{id:'Constancia > motivación',p:400},{id:'Leyenda del barrio',p:600});
+function medalsHTML(P){const got=ACH.filter(a=>P.ach[a.id]);const trs=(P.trophies||[]).slice(0,12);
+ return `<section class="sec"><div class="card mtcur"><div><small class="mut">Tu título</small><b>${esc(P.title||'Sin título')}</b></div><button class="btn2 sm" data-act="edit">Cambiar</button></div></section>
+ <section class="sec"><h2 class="t">Medallas<small>${got.length}/${ACH.length}</small></h2><p class="mut" style="margin:-4px 0 10px">Toca una medalla que tengas para ponerla como título debajo de tu nombre.</p>
+ <div class="medg">${ACH.map(a=>{const on=!!P.ach[a.id],eq=P.title===medT(a);return `<button class="med ${on?'on':''} ${eq?'eq':''}" ${on?`data-act="med-t" data-arg="${esc(a.id)}"`:'disabled'} aria-label="${esc(a.n)}"><span class="mdi">${on?'🏅':'🔒'}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${eq?'<i>En uso</i>':''}</button>`}).join('')}</div></section>
+ ${trs.length?`<section class="sec"><h2 class="t">Trofeos</h2><div class="card" style="padding:6px">${trs.map(t=>`<div class="lb np"><span class="pos">${t.p===1?'🏆':t.p===2?'🥈':'🥉'}</span><div><div class="n">${esc(t.n)}</div><small>${new Date(t.t).toLocaleDateString('es')}</small></div></div>`).join('')}</div></section>`:''}`}
+
+// ---------- tienda: potenciadores y reacciones ----------
+const BOOSTS=[{id:'rp2',n:'Doble PR',d:'Tus próximas 3 victorias en clasificatoria dan el doble de PR.',p:300,q:3,ic:'⏫'},{id:'shield',n:'Escudo de rango',d:'Tus próximas 3 derrotas en clasificatoria no restan PR.',p:250,q:3,ic:'🛡️'},
+ {id:'xp2',n:'Doble XP',d:'Tus próximas 5 partidas o series dan el doble de XP.',p:200,q:5,ic:'✨'},{id:'frz',n:'Protector de racha',d:'Si un día no entrenas, tu racha no se rompe (máx. 3).',p:150,q:1,ic:'🧊'}];
+const EMOP=[{id:'animo',n:'Ánimo',e:['🙌','🫡','❤️'],p:150},{id:'gym',n:'Gym',e:['🏋️','🥵','🦾'],p:200},{id:'fiesta',n:'Fiesta',e:['🎉','🥳','🕺'],p:250},{id:'picante',n:'Picante',e:['😏','🫵','💤'],p:300},{id:'clasicos',n:'Clásicos',e:['😎','🤯','🐐'],p:350}];
+const emoList=()=>{const P=cur();return ['💪','🔥','😂','👏','😱',...EMOP.filter(k=>P&&P.emoPk.includes(k.id)).flatMap(k=>k.e)]};
+{const _s=shopHTML;shopHTML=function(){const P=cur();const ext=shopTab==='boost'||shopTab==='emo',saved=shopTab;if(ext)shopTab='av';let h=_s();shopTab=saved;
+ const chips=[['boost','Potenciadores'],['emo','Reacciones']].map(([k,l])=>`<button class="chip ${saved===k?'on':''}" data-act="shopTab" data-arg="${k}">${l}</button>`).join('');
+ h=h.replace(/(<div class="tabs">)([\s\S]*?)(<\/div><div class="shop">)/,(m,a,b,c)=>a+(ext?b.replace('chip on"','chip"'):b)+chips+c);
+ if(ext)h=h.replace(/<div class="shop">[\s\S]*$/,'<div class="shop1">'+(saved==='boost'?BOOSTS.map(b=>{const have=b.id==='frz'?P.freeze||0:P.boost[b.id]||0;const full=b.id==='frz'&&have>=3;
+   return `<div class="bst"><span class="bic">${b.ic}</span><div><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${have?`<small class="onx">Tienes ${have}${b.id==='frz'?'':' usos'}</small>`:''}</div><button class="btn sm" data-act="bst-buy" data-arg="${b.id}" ${P.coins<b.p||full?'disabled':''}>${full?'Máximo':coin(b.p)}</button></div>`}).join('')
+   :EMOP.map(k=>{const own=P.emoPk.includes(k.id);return `<div class="bst"><span class="bic emo3">${k.e.join('')}</span><div><b>Pack ${esc(k.n)}</b><small>Reacciones para las batallas en vivo</small></div>${own?'<span class="onx" style="font-weight:700">Tuyo</span>':`<button class="btn sm" data-act="emo-buy" data-arg="${k.id}" ${P.coins<k.p?'disabled':''}>${coin(k.p)}</button>`}</div>`}).join(''))+'</div>');
+ return h}}
+Object.assign(A,{
+ 'bst-buy':id=>{const P=cur(),b=BOOSTS.find(x=>x.id===id);if(!b||P.coins<b.p)return;if(id==='frz'){if((P.freeze||0)>=3)return;P.freeze=(P.freeze||0)+1}else P.boost[id]=(P.boost[id]||0)+b.q;P.coins-=b.p;save();SFX.coin();reSheet(shopHTML());header();toast(b.n+' comprado')},
+ 'emo-buy':id=>{const P=cur(),k=EMOP.find(x=>x.id===id);if(!k||P.coins<k.p||P.emoPk.includes(id))return;P.coins-=k.p;P.emoPk.push(id);save();SFX.coin();reSheet(shopHTML());header();toast('Pack '+k.n+' desbloqueado')},
+ 'med-t':id=>{const P=cur(),a=ACH.find(x=>x.id===id);if(!a||!P.ach[id])return;const t=medT(a);if(!P.owned.title.includes(t))P.owned.title.push(t);P.title=P.title===t?'Novato':t;save();render();toast(P.title===t?'Título: '+t:'Título quitado')},
+ 'me-seg':s=>{MESEG=s;render();scrollTo(0,0)}});
+
+// ---------- app más ordenada: Inicio y Perfil ----------
+let MESEG='res';
+function secByTitle(root,txt){return [...root.children].find(s=>{const h=s.querySelector('h2');return h&&h.textContent.trim().startsWith(txt)})}
+function tidyHome(){const m=$('#main');if(!m)return;for(const t of ['Tus rangos','Rival destacado'])secByTitle(m,t)?.remove();
+ const mis=secByTitle(m,'Misiones de hoy'),stk=[...m.children].find(s=>s.querySelector('.stk,[data-act=chest]'));
+ if(stk&&mis&&!$('#hoy')){const h=document.createElement('section');h.className='sec';h.id='hoy';h.innerHTML='<h2 class="t">Hoy</h2>';stk.before(h);const inner=stk.firstElementChild;if(inner)h.appendChild(inner);stk.remove();
+  const mc=mis.querySelector('.card,div:not(h2)');if(mc){mc.classList.add('hoymis');h.appendChild(mc)}mis.remove()}}
+function tidyMe(){const m=$('#main');if(!m)return;const P=cur();const secs=[...m.children];const seg=document.createElement('div');seg.className='sec';
+ seg.innerHTML=`<div class="sgc lt">${[['res','Resumen'],['med','Medallas'],['his','Historial']].map(([k,l])=>`<button class="${MESEG===k?'on':''}" data-act="me-seg" data-arg="${k}">${l}</button>`).join('')}</div>`;
+ const head=secs.slice(0,2);(head[1]||head[0]).after(seg);
+ const isHis=s=>{const h=s.querySelector('h2');return h&&/^(Progreso|Historial)/.test(h.textContent.trim())};const isAch=s=>{const h=s.querySelector('h2');return h&&/^Logros/.test(h.textContent.trim())};
+ for(const s of secs.slice(2)){if(isAch(s)){s.remove();continue}const show=MESEG==='his'?isHis(s):MESEG==='res'?!isHis(s):false;if(!show)s.remove()}
+ if(MESEG==='med')seg.insertAdjacentHTML('afterend',medalsHTML(P))}
+{const _r=render;render=function(){_r();const P=cur();if(!P||SO.out)return;if(TAB==='home')tidyHome();else if(TAB==='me')tidyMe()}}
+// tarjetas de amigos antiguas (3 ejercicios): completa las sentadillas para que nada falle
+function card4(c){if(!c||typeof c!=='object')return c;for(const [k,v] of [['rp',0],['elo',800],['best',0],['tot',0],['wk',0]])if(c[k]&&typeof c[k]==='object')for(const e of EXK)if(c[k][e]==null)c[k][e]=v;return c}
+{const _sc=sanCard;sanCard=o=>card4(_sc(o))}{const _fp=frPub;frPub=(P,id)=>card4(_fp(P,id))}
 
 
 window.__soc={SO,handleCode,rdCode,mkCode,cardOf,sanCard,pwCheck,planDay,chestReady,todayT,get ST(){return ST},get A(){return A},cur,save};

@@ -33,6 +33,14 @@ Funciona sin conexión después de abrirla una vez. El progreso se guarda en el 
 - **Torneos largos y mixtos:** 8, 16 o 32 atletas y de 3 a 5 rondas, cada una con un ejercicio distinto.
 - **Tienda ampliada:** potenciadores (Doble PR, Escudo de rango, Doble XP), packs de reacciones para el vivo, más títulos. Las medallas se pueden poner como título.
 
+## Entrenamiento personalizado
+
+- Mapa muscular 2D (frente y espalda): tocas los músculos que quieres trabajar (12 zonas) o eliges un atajo (cuerpo completo, tren superior, core, piernas, lo más apagado).
+- Duración recomendada según zonas, ritmo (suave, normal, intenso) y nivel; se puede cambiar de 5 a 60 min.
+- 48 ejercicios con animación 2D propia (calentamiento, principales y estiramientos), cada uno con su explicación.
+- Durante el entreno la cámara mide el esfuerzo (si te mueves, o si aguantas quieto en las posturas) y cuenta lagartijas, sentadillas y abdominales.
+- **Cuerpo encendido:** cada músculo tiene energía y nivel; entrenarlo lo enciende y se va apagando en unos días. Combo por esfuerzo constante y «Relámpagos» sorpresa: 10 s más a fondo dan monedas.
+
 ## Sensores
 
 - **Cámara en vivo:** MediaPipe Pose Landmarker (Google, Apache-2.0) encuentra tu cuerpo y la app sigue el centro de tus hombros. Una flexión cuenta cuando bajas y vuelves a subir; un abdominal, cuando subes y vuelves a bajar. No mide ángulos ni necesita ver brazos o piernas: basta con la cabeza y los hombros. La escala se calcula con las partes del cuerpo que se ven, y la gravedad del teléfono indica dónde es «arriba» aunque esté de lado. Sentadillas y caminar no cuentan.
